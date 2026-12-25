@@ -7,6 +7,10 @@ const state = {
   paused: false,
   score: 0,
   seconds: 600,
+  hearts: 3,
+  damageCooldown: 0,
+  tideActive: false,
+  rescues: 0,
   resources: {
     power: 3,
     powerMax: 3,
@@ -22,6 +26,17 @@ const state = {
     { id: "A", x: 335, y: 520, active: false, label: "Tide Switch" },
     { id: "B", x: 640, y: 310, active: false, label: "Mangrove Switch" },
     { id: "C", x: 940, y: 180, active: false, label: "Water-flow Switch" },
+  ],
+  rocks: [
+    { x: 470, y: 430, r: 20 },
+    { x: 560, y: 390, r: 24 },
+    { x: 820, y: 500, r: 28 },
+    { x: 990, y: 430, r: 22 },
+  ],
+  animals: [
+    { x: 780, y: 610, label: "Marsh turtle", rescued: false },
+    { x: 1120, y: 260, label: "Wetland heron", rescued: false },
+    { x: 520, y: 150, label: "River otter", rescued: false },
   ],
 };
 
@@ -140,6 +155,47 @@ function drawGate() {
     ctx.moveTo(1190, 350); ctx.lineTo(1134, 430);
   }
   ctx.stroke();
+}
+
+function drawDangerAndAnimals() {
+  state.rocks.forEach((rock) => {
+    ctx.beginPath();
+    ctx.moveTo(rock.x - rock.r, rock.y);
+    ctx.lineTo(rock.x - rock.r * .5, rock.y - rock.r * .7);
+    ctx.lineTo(rock.x + rock.r * .3, rock.y - rock.r * .8);
+    ctx.lineTo(rock.x + rock.r, rock.y);
+    ctx.closePath();
+    ctx.fillStyle = "#787c6d";
+    ctx.fill();
+  });
+
+  ctx.save();
+  ctx.fillStyle = state.tideActive ? "rgba(181,92,72,.28)" : "rgba(181,92,72,.12)";
+  ctx.strokeStyle = "rgba(181,92,72,.75)";
+  ctx.setLineDash([10, 8]);
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(760, 500, 110, 62, -.25, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = "#7d4f42";
+  ctx.font = "bold 9px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(state.tideActive ? "TIDE IN — DANGER" : "FLOOD ZONE", 760, 455);
+
+  state.animals.forEach((animal) => {
+    if (animal.rescued) return;
+    ellipse(animal.x, animal.y + 12, 19, 7, "rgba(36,66,48,.18)");
+    ellipse(animal.x, animal.y, 15, 10, animal.label.includes("heron") ? "#7d8668" : "#6f7d5a");
+    ctx.fillStyle = "#efb45b";
+    ctx.beginPath();
+    ctx.arc(animal.x - 22, animal.y - 22, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fff5d5";
+    ctx.font = "bold 14px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("!", animal.x - 22, animal.y - 18);
+  });
 }
 
 function drawSupplyStation() {
@@ -265,6 +321,12 @@ function isBlocked(x, y) {
   if (!state.gateOpen && x > 1118 && y > 328 && y < 432) {
     return true;
   }
+  if (state.rocks.some(rock => Math.hypot(x - rock.x, y - rock.y) < rock.r + 16)) {
+    return true;
+  }
+  if (state.tideActive && ((x - 760) / 110) ** 2 + ((y - 500) / 62) ** 2 < 1) {
+    return true;
+  }
   return false;
 }
 
@@ -291,6 +353,19 @@ function updatePlayer(deltaSeconds) {
   if (Math.abs(dx) > Math.abs(dy)) p.facing = dx < 0 ? "left" : "right";
   else p.facing = dy < 0 ? "up" : "down";
 
+  if (state.tideActive && ((p.x - 760) / 130) ** 2 + ((p.y - 500) / 82) ** 2 < 1) {
+    if (performance.now() > state.damageCooldown) {
+      state.hearts = Math.max(0, state.hearts - 1);
+      state.damageCooldown = performance.now() + 2200;
+      updateHud();
+      showToast(state.hearts > 0 ? "Tide hazard! Hearts remaining: " + state.hearts : "No hearts remaining");
+      if (state.hearts === 0) {
+        state.paused = true;
+        showToast("Rescue failed — tide hazard");
+      }
+    }
+  }
+
   let area = "Boardwalk Entry";
   if (p.x > 500 && p.x < 760) area = "Mangrove Channel";
   else if (p.x >= 760) area = "Inner Wetland";
@@ -305,6 +380,7 @@ function render() {
     .forEach(([x,y,s]) => drawMangrove(x,y,s));
   drawGate();
   drawSupplyStation();
+  drawDangerAndAnimals();
   drawSwitches();
   drawPlayer();
 }
@@ -318,6 +394,22 @@ function showToast(message) {
 }
 
 function activateSwitches() {
+  const animal = state.animals
+    .filter(a => !a.rescued)
+    .map(a => ({ animal: a, distance: Math.hypot(state.player.x - a.x, state.player.y - a.y) }))
+    .sort((a, b) => a.distance - b.distance)[0];
+  if (animal && animal.distance < 58) {
+    animal.animal.rescued = true;
+    state.rescues++;
+    state.score += 150;
+    updateHud();
+    showToast(`${animal.animal.label} safely rescued`);
+    if (state.rescues >= 3) {
+      document.getElementById("rescueObjective").classList.add("complete");
+    }
+    return;
+  }
+
   if (Math.hypot(state.player.x - 170, state.player.y - 590) < 72 &&
       state.resources.power < state.resources.powerMax &&
       state.resources.refills > 0) {
@@ -376,6 +468,7 @@ function activateSwitches() {
 function updateHud() {
   const count = state.switches.filter(s => s.active).length;
   document.getElementById("switchCount").textContent = `${count} / 3`;
+  document.getElementById("heartCount").textContent = `${state.hearts} / 3`;
   document.getElementById("levelScore").textContent = String(state.score).padStart(3, "0");
   document.getElementById("powerCount").textContent =
     `${state.resources.power} / ${state.resources.powerMax}`;
@@ -415,6 +508,13 @@ window.addEventListener("blur", () => { state.keys = {}; state.player.moving = f
 
 document.getElementById("resetLevel").addEventListener("click", () => window.location.reload());
 document.getElementById("returnForest").addEventListener("click", () => { window.location.href = "index.html"; });
+
+setInterval(() => {
+  if (!state.paused) {
+    state.tideActive = !state.tideActive;
+    showToast(state.tideActive ? "Tide rising — avoid the red flood zone" : "Tide falling — flood zone clears");
+  }
+}, 12000);
 
 setInterval(() => {
   if (!state.paused && state.seconds > 0) {
