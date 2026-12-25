@@ -21,6 +21,12 @@ const state = {
   },
   player: { x: 170, y: 590, r: 18, facing: "right", moving: false, step: 0 },
   gateOpen: false,
+  scoreDetails: {
+    rescues: 0,
+    switches: 0,
+    gate: 0,
+    bonus: 0,
+  },
   routePath: [],
   routeTarget: null,
   routeUpdatedAt: 0,
@@ -508,7 +514,9 @@ function activateSwitches() {
   if (animal && animal.distance < 58) {
     animal.animal.rescued = true;
     state.rescues++;
-    state.score += 150;
+    state.scoreDetails.rescues += 150;
+    state.score = state.scoreDetails.rescues + state.scoreDetails.switches +
+      state.scoreDetails.gate + state.scoreDetails.bonus;
     updateHud();
     showToast(`${animal.animal.label} safely rescued`);
     if (state.rescues >= 3) {
@@ -550,7 +558,9 @@ function activateSwitches() {
   }
   s.active = true;
   state.resources.power--;
-  state.score += 125;
+  state.scoreDetails.switches += 125;
+  state.score = state.scoreDetails.rescues + state.scoreDetails.switches +
+    state.scoreDetails.gate + state.scoreDetails.bonus;
   updateHud();
   showToast(`${s.label} activated — ${s.id}`);
   updateObjectives();
@@ -558,7 +568,10 @@ function activateSwitches() {
     if (state.resources.repair > 0) {
       state.resources.repair--;
       state.gateOpen = true;
-      state.score += 250;
+      state.scoreDetails.gate = 250;
+      state.scoreDetails.bonus = state.hearts * 50 + Math.floor(state.seconds / 60) * 25;
+      state.score = state.scoreDetails.rescues + state.scoreDetails.switches +
+        state.scoreDetails.gate + state.scoreDetails.bonus;
       updateHud();
       document.getElementById("pathStatus").textContent = "Open";
       document.getElementById("pathText").textContent = "The repair kit unlocked the inner wetland boardwalk.";
@@ -577,6 +590,15 @@ function updateHud() {
   document.getElementById("switchCount").textContent = `${count} / 3`;
   document.getElementById("heartCount").textContent = `${state.hearts} / 3`;
   document.getElementById("levelScore").textContent = String(state.score).padStart(3, "0");
+  document.getElementById("rescuePoints").textContent =
+    String(state.scoreDetails.rescues);
+  document.getElementById("switchPoints").textContent =
+    String(state.scoreDetails.switches);
+  document.getElementById("gatePoints").textContent =
+    String(state.scoreDetails.gate);
+  const rating = state.rescues >= 3 && state.gateOpen ? "Complete" :
+    state.score >= 500 ? "Excellent" : state.score >= 250 ? "Good" : "On route";
+  document.getElementById("scoreRating").textContent = rating;
   document.getElementById("powerCount").textContent =
     `${state.resources.power} / ${state.resources.powerMax}`;
   document.getElementById("repairCount").textContent =
