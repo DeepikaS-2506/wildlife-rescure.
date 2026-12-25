@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wildlife Rescue - Forest Stream</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">WR</span>
+          <div>
+            <p>Wildlife Rescue</p>
+            <h1>Forest Stream</h1>
+          </div>
+        </div>
+        <div class="status" aria-label="Level status">
+          <div><span>Rescued</span><strong id="rescuedCount">0 / 4</strong></div>
+          <div><span>Time</span><strong id="timeLeft">08:00</strong></div>
+          <div><span>Score</span><strong id="score">000</strong></div>
+        </div>
+      </header>
+
+      <section class="game-layout">
+        <aside class="side-panel">
+          <div class="panel-heading">
+            <span>Mission</span>
+            <span class="level-tag">Level 1</span>
+          </div>
+          <h2>Forest Stream</h2>
+          <ul class="objectives" id="objectives">
+            <li id="rescueObjective"><span></span>Rescue 4 animals</li>
+            <li id="litterObjective"><span></span>Remove litter 0 / 6</li>
+            <li id="gateObjective"><span></span>Repair stream gate</li>
+          </ul>
+
+          <div class="scanner">
+            <div class="scanner-title">
+              <span>Field Scanner</span>
+              <span id="scannerStatus">Ready</span>
+            </div>
+            <div class="scanner-display" id="scannerDisplay">
+              <div class="scan-lines"></div>
+              <span id="scanText">Press E to scan</span>
+            </div>
+          </div>
+
+          <div class="inventory">
+            <div class="inventory-title">Rescue Kit</div>
+            <div class="inventory-slots">
+              <div class="slot active" data-slot="scanner"><b>1</b><span>◉</span><small>Scanner</small></div>
+              <div class="slot" data-slot="crate"><b>2</b><span>▣</span><small>Crate</small></div>
+              <div class="slot" data-slot="box"><b>3</b><span>◇</span><small>Box</small></div>
+              <div class="slot" data-slot="repair"><b>4</b><span>⚒</span><small>Repair</small></div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="gameCanvas" width="1280" height="720" aria-label="Playable forest rescue environment"></canvas>
+          <div class="location-card">
+            <span class="location-dot"></span>
+            <div><small>Current area</small><strong id="areaName">Forest Entrance</strong></div>
+          </div>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+          <button class="pause-button" id="pauseButton" type="button" aria-label="Pause game">Ⅱ</button>
+        </div>
+      </section>
+
+      <footer class="controls">
+        <span><kbd>WASD</kbd> Move</span>
+        <span><kbd>E</kbd> Scan / interact</span>
+        <span><kbd>1-4</kbd> Select kit</span>
+        <span><kbd>Shift</kbd> Move carefully</span>
+      </footer>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,521 @@
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const canvasWrap = document.getElementById("canvasWrap");
+
+const state = {
+  keys: {},
+  rescued: 0,
+  litter: 0,
+  gateRepaired: false,
+  score: 0,
+  seconds: 480,
+  selectedItem: "scanner",
+  paused: false,
+  player: { x: 170, y: 575, r: 16, facing: "down" },
+};
+
+const animals = [
+  { x: 420, y: 240, type: "fox", label: "Red fox kit", icon: "F", rescueRange: 42, rescued: false },
+  { x: 825, y: 175, type: "bird", label: "Injured sparrow", icon: "B", rescueRange: 42, rescued: false },
+  { x: 1050, y: 500, type: "turtle", label: "Eastern box turtle", icon: "T", rescueRange: 42, rescued: false },
+  { x: 690, y: 595, type: "rabbit", label: "Cottontail", icon: "R", rescueRange: 42, rescued: false },
+];
+
+const litter = [
+  { x: 330, y: 420 }, { x: 530, y: 175 }, { x: 760, y: 400 },
+  { x: 940, y: 260 }, { x: 1130, y: 610 }, { x: 600, y: 650 },
+];
+const litterState = litter.map(() => false);
+
+const trees = [
+  [95,105,54],[210,92,45],[315,70,48],[430,95,52],[550,65,43],[650,112,50],
+  [775,78,48],[890,105,55],[1010,75,44],[1160,115,52],[1210,220,44],
+  [1180,340,48],[1090,420,42],[1200,565,55],[1060,655,48],[940,650,44],
+  [820,620,50],[690,680,44],[560,620,48],[400,650,52],[280,620,44],
+  [130,560,52],[72,420,48],[78,280,50],[180,360,42],[300,300,48],
+];
+
+function resizeCanvas() {
+  const rect = canvasWrap.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  canvas.style.width = `${rect.width}px`;
+  canvas.style.height = `${rect.height}px`;
+  ctx.setTransform(canvas.width / 1280, 0, 0, canvas.height / 720, 0, 0);
+}
+
+function roundedRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.roundRect(x, y, w, h, r);
+}
+
+function ellipse(c, x, y, rx, ry, color) {
+  c.beginPath();
+  c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  c.fillStyle = color;
+  c.fill();
+}
+
+function drawGround() {
+  const gradient = ctx.createLinearGradient(0, 0, 1280, 720);
+  gradient.addColorStop(0, "#94b66a");
+  gradient.addColorStop(.55, "#82aa60");
+  gradient.addColorStop(1, "#739b55");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 1280, 720);
+
+  ctx.globalAlpha = .13;
+  ctx.fillStyle = "#d7dda3";
+  for (let y = 20; y < 720; y += 28) {
+    for (let x = (y % 56); x < 1280; x += 56) {
+      ellipse(ctx, x, y, 3, 8, "#d7dda3");
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.strokeStyle = "#b18e56";
+  ctx.lineWidth = 42;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(25, 540);
+  ctx.bezierCurveTo(240, 500, 220, 390, 420, 395);
+  ctx.bezierCurveTo(610, 400, 620, 500, 820, 505);
+  ctx.bezierCurveTo(1030, 510, 1080, 430, 1240, 390);
+  ctx.stroke();
+  ctx.strokeStyle = "#d0b777";
+  ctx.lineWidth = 32;
+  ctx.stroke();
+
+  ctx.strokeStyle = "#9d8252";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([8, 10]);
+  ctx.beginPath();
+  ctx.moveTo(25, 540);
+  ctx.bezierCurveTo(240, 500, 220, 390, 420, 395);
+  ctx.bezierCurveTo(610, 400, 620, 500, 820, 505);
+  ctx.bezierCurveTo(1030, 510, 1080, 430, 1240, 390);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawRiver() {
+  ctx.beginPath();
+  ctx.moveTo(590, -20);
+  ctx.bezierCurveTo(500, 150, 710, 220, 610, 390);
+  ctx.bezierCurveTo(530, 540, 670, 650, 620, 740);
+  ctx.lineTo(780, 740);
+  ctx.bezierCurveTo(820, 590, 680, 520, 760, 360);
+  ctx.bezierCurveTo(850, 180, 650, 100, 730, -20);
+  ctx.closePath();
+  ctx.fillStyle = "#74aeb1";
+  ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  ctx.strokeStyle = "rgba(207,235,217,.65)";
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 15; i++) {
+    ctx.beginPath();
+    const y = i * 58 - 20;
+    ctx.moveTo(520 + (i % 3) * 25, y);
+    ctx.bezierCurveTo(620, y - 12, 700, y + 18, 780 - (i % 2) * 20, y + 5);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  [[640,315],[661,350],[631,386],[660,424],[641,462]].forEach(([x,y], i) => {
+    ellipse(ctx, x, y, 26 - i, 18 - i, "#8f9272");
+    ellipse(ctx, x - 5, y - 4, 18 - i, 9 - i, "#aaa987");
+  });
+}
+
+function drawBush(x, y, scale = 1) {
+  ctx.fillStyle = "#5d8548";
+  ellipse(ctx, x, y, 26 * scale, 18 * scale, "#5d8548");
+  ellipse(ctx, x - 18 * scale, y + 5 * scale, 19 * scale, 16 * scale, "#668f4e");
+  ellipse(ctx, x + 18 * scale, y + 5 * scale, 20 * scale, 17 * scale, "#507b43");
+  ellipse(ctx, x - 4 * scale, y - 12 * scale, 18 * scale, 16 * scale, "#739d53");
+  ctx.fillStyle = "#a8b875";
+  for (let i = -2; i <= 2; i++) ellipse(ctx, x + i * 7 * scale, y - 10 * scale, 2 * scale, 2 * scale, "#b4c37e");
+}
+
+function drawTree(x, y, size) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = "rgba(45,75,41,.18)";
+  ellipse(ctx, 12, size * .82, size * .72, size * .22, "rgba(45,75,41,.18)");
+  ctx.fillStyle = "#69533a";
+  roundedRect(ctx, -9, -8, 18, size * .76, 7);
+  ctx.fill();
+  ctx.strokeStyle = "#4e3d2b";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, size * .35);
+  ctx.lineTo(-16, size * .12);
+  ctx.moveTo(3, size * .25);
+  ctx.lineTo(19, size * .02);
+  ctx.stroke();
+  ellipse(ctx, 0, -size * .12, size * .62, size * .68, "#3e7043");
+  ellipse(ctx, -size * .38, 4, size * .46, size * .48, "#4d7e43");
+  ellipse(ctx, size * .38, 2, size * .45, size * .49, "#56884a");
+  ellipse(ctx, -size * .12, -size * .42, size * .48, size * .44, "#659552");
+  ellipse(ctx, size * .18, -size * .32, size * .38, size * .38, "#6a9955");
+  ctx.fillStyle = "rgba(190,205,130,.32)";
+  ellipse(ctx, -size * .22, -size * .42, size * .16, size * .09, "rgba(190,205,130,.32)");
+  ctx.restore();
+}
+
+function drawRocks() {
+  [[360,530,25],[250,470,18],[920,545,30],[990,350,20],[455,155,18],[840,290,23]]
+    .forEach(([x,y,r]) => {
+      ctx.beginPath();
+      ctx.moveTo(x-r, y);
+      ctx.lineTo(x-r*.6, y-r*.65);
+      ctx.lineTo(x+r*.2, y-r*.75);
+      ctx.lineTo(x+r, y-r*.1);
+      ctx.lineTo(x+r*.7, y+r*.5);
+      ctx.closePath();
+      ctx.fillStyle = "#7e806c";
+      ctx.fill();
+      ctx.strokeStyle = "#a0a18a";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+}
+
+function drawPicnic() {
+  ctx.fillStyle = "#ad8758";
+  roundedRect(ctx, 975, 72, 120, 15, 5); ctx.fill();
+  ctx.fillStyle = "#72593e";
+  roundedRect(ctx, 990, 87, 12, 42, 3); ctx.fill();
+  roundedRect(ctx, 1068, 87, 12, 42, 3); ctx.fill();
+  ctx.fillStyle = "#d4bc7c";
+  ctx.fillRect(995, 55, 82, 18);
+  ctx.fillStyle = "#eee0ab";
+  ctx.fillRect(1003, 59, 66, 10);
+
+  ctx.strokeStyle = "#6d5a42";
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.moveTo(920, 130); ctx.bezierCurveTo(930, 95, 950, 75, 970, 58);
+  ctx.stroke();
+  ctx.strokeStyle = "#8a7758";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(920,130); ctx.lineTo(908,155);
+  ctx.stroke();
+}
+
+function drawGate() {
+  const y = 480;
+  ctx.fillStyle = "#5f6348";
+  ctx.fillRect(730, y - 22, 10, 70);
+  ctx.fillRect(810, y - 22, 10, 70);
+  ctx.fillStyle = state.gateRepaired ? "#8e7d58" : "#6f654d";
+  ctx.fillRect(738, y + 8, 74, 8);
+  ctx.fillRect(738, y + 32, 74, 8);
+  ctx.strokeStyle = state.gateRepaired ? "#c1a96d" : "#9a7d58";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(740,y); ctx.lineTo(808,y+48);
+  ctx.moveTo(808,y); ctx.lineTo(740,y+48);
+  ctx.stroke();
+  ctx.fillStyle = state.gateRepaired ? "#55784a" : "#9e5e4f";
+  ellipse(ctx, 774, y - 28, 16, 16, ctx.fillStyle);
+  ctx.fillStyle = "#f4efcb";
+  ctx.font = "bold 13px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(state.gateRepaired ? "✓" : "!", 774, y - 23);
+}
+
+function drawStation() {
+  ctx.fillStyle = "#4a5f45";
+  ellipse(ctx, 155, 590, 72, 24, "rgba(43,72,43,.18)");
+  ctx.fillStyle = "#d9d2a7";
+  roundedRect(ctx, 100, 500, 115, 92, 8); ctx.fill();
+  ctx.fillStyle = "#efead0";
+  ctx.fillRect(108, 512, 99, 72);
+  ctx.fillStyle = "#526b54";
+  ctx.fillRect(118, 532, 35, 52);
+  ctx.fillStyle = "#86b7b2";
+  ctx.fillRect(122, 538, 27, 33);
+  ctx.fillStyle = "#f0e7bd";
+  ctx.beginPath();
+  ctx.moveTo(92,510); ctx.lineTo(223,510); ctx.lineTo(206,480); ctx.lineTo(110,480); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#738756";
+  ctx.beginPath();
+  ctx.moveTo(92,510); ctx.lineTo(223,510); ctx.lineTo(206,480); ctx.lineTo(110,480); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#dce8cb";
+  ctx.font = "bold 11px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("RESCUE", 158, 498);
+  ctx.fillStyle = "#799269";
+  ctx.fillRect(166, 570, 30, 14);
+}
+
+function drawAnimal(animal) {
+  if (animal.rescued) return;
+  ctx.save();
+  ctx.translate(animal.x, animal.y);
+  ellipse(ctx, 0, 17, 18, 7, "rgba(48,70,42,.18)");
+  if (animal.type === "bird") {
+    ellipse(ctx, 0, 3, 12, 9, "#6a6e58");
+    ellipse(ctx, 8, -2, 8, 6, "#9a9a72");
+    ctx.beginPath(); ctx.moveTo(16,0); ctx.lineTo(24,4); ctx.lineTo(16,7); ctx.fillStyle="#d49a53"; ctx.fill();
+  } else if (animal.type === "turtle") {
+    ellipse(ctx, 0, 2, 16, 11, "#65764d");
+    ellipse(ctx, 0, -2, 11, 8, "#879a5f");
+    ellipse(ctx, 16, 5, 5, 4, "#7a8d58");
+  } else {
+    ellipse(ctx, 0, 3, 15, 10, animal.type === "fox" ? "#b87543" : "#9a8a63");
+    ellipse(ctx, -13, -5, 5, 8, animal.type === "fox" ? "#8f4d34" : "#7d7155");
+    ellipse(ctx, 13, -5, 5, 8, animal.type === "fox" ? "#8f4d34" : "#7d7155");
+  }
+  ctx.fillStyle = "#17372b";
+  ellipse(ctx, 5, -3, 1.5, 1.5, "#17372b");
+  ctx.restore();
+
+  const pulse = 2 + Math.sin(performance.now() / 220) * 2;
+  ctx.beginPath();
+  ctx.arc(animal.x, animal.y - 8, 26 + pulse, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(244,240,190,.9)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function drawLitter() {
+  litter.forEach((item, i) => {
+    if (litterState[i]) return;
+    ctx.save();
+    ctx.translate(item.x, item.y);
+    ctx.rotate(i * .7);
+    ctx.fillStyle = i % 2 ? "#dbe3cf" : "#b9c6b1";
+    ctx.fillRect(-8, -6, 16, 10);
+    ctx.strokeStyle = "#7e8d78";
+    ctx.strokeRect(-8, -6, 16, 10);
+    ctx.restore();
+  });
+}
+
+function drawPlayer() {
+  const p = state.player;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ellipse(ctx, 0, 16, 17, 7, "rgba(42,70,42,.22)");
+  ctx.fillStyle = "#5c7d58";
+  ctx.beginPath(); ctx.ellipse(0, 7, 14, 17, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#ede8ce";
+  ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(8,0); ctx.lineTo(11,10); ctx.lineTo(-11,10); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#d5a269";
+  ctx.beginPath(); ctx.arc(0,-10,9,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#4d5d3d";
+  ctx.beginPath(); ctx.arc(0,-12,10,Math.PI,Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#6d944d";
+  ctx.fillRect(-13,-14,26,5);
+  ctx.fillStyle = "#17372b";
+  ellipse(ctx, -4, -9, 1, 1, "#17372b");
+  ellipse(ctx, 4, -9, 1, 1, "#17372b");
+  ctx.restore();
+
+  ctx.fillStyle = "rgba(255,248,203,.95)";
+  ctx.strokeStyle = "#56724d";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y - 40, 8, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#31513a";
+  ctx.font = "bold 9px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("P", p.x, p.y - 37);
+}
+
+function drawFlowers() {
+  const flowers = [[260,140,"#e8cf75"],[285,165,"#c8b0cc"],[480,610,"#e4dcb1"],[880,610,"#d9b8c5"],
+    [1080,180,"#e8cf75"],[1150,450,"#d7b7cf"],[220,330,"#ead58b"],[890,340,"#e5dfb3"]];
+  flowers.forEach(([x,y,c]) => {
+    for (let i = 0; i < 3; i++) ellipse(ctx, x + i*7, y + (i%2)*5, 3, 3, c);
+  });
+}
+
+function render() {
+  ctx.clearRect(0, 0, 1280, 720);
+  drawGround();
+  drawRiver();
+  drawPicnic();
+  drawStation();
+  drawRocks();
+  drawBush(260, 230, .9); drawBush(500, 270, .75); drawBush(860, 520, .9);
+  drawBush(1000, 610, .7); drawBush(380, 600, .7); drawBush(1100, 220, .8);
+  drawFlowers();
+  trees.forEach(([x,y,s]) => drawTree(x,y,s));
+  drawGate();
+  drawLitter();
+  animals.forEach(drawAnimal);
+  drawPlayer();
+}
+
+function updatePlayer() {
+  if (state.paused) return;
+  const p = state.player;
+  let dx = 0, dy = 0;
+  if (state.keys.ArrowLeft || state.keys.a) dx--;
+  if (state.keys.ArrowRight || state.keys.d) dx++;
+  if (state.keys.ArrowUp || state.keys.w) dy--;
+  if (state.keys.ArrowDown || state.keys.s) dy++;
+  if (!dx && !dy) return;
+
+  const length = Math.hypot(dx, dy) || 1;
+  const speed = state.keys.Shift ? 2.1 : 3.5;
+  dx = dx / length * speed;
+  dy = dy / length * speed;
+  p.x = Math.max(28, Math.min(1252, p.x + dx));
+  p.y = Math.max(35, Math.min(685, p.y + dy));
+
+  if (Math.abs(dx) > Math.abs(dy)) p.facing = dx < 0 ? "left" : "right";
+  else p.facing = dy < 0 ? "up" : "down";
+
+  let area = "Forest Entrance";
+  if (p.x > 880 && p.y < 230) area = "Picnic Clearing";
+  else if (p.x > 585 && p.x < 790) area = "Stream Crossing";
+  else if (p.y > 520) area = "Southern Meadow";
+  else if (p.x > 900) area = "Quiet Woodland";
+  document.getElementById("areaName").textContent = area;
+}
+
+function nearestAnimal() {
+  return animals
+    .filter(a => !a.rescued)
+    .map(a => ({ a, d: Math.hypot(state.player.x - a.x, state.player.y - a.y) }))
+    .sort((x,y) => x.d-y.d)[0];
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.remove("show"), 1800);
+}
+
+function setScanner(text, status = "Ready") {
+  document.getElementById("scanText").textContent = text;
+  document.getElementById("scannerStatus").textContent = status;
+}
+
+function interact() {
+  if (state.paused) return;
+  const p = state.player;
+
+  const nearest = nearestAnimal();
+  if (nearest && nearest.d < nearest.a.rescueRange) {
+    if (state.selectedItem === "scanner") {
+      showToast(`Scan target: ${nearest.a.label}`);
+      setScanner(`${nearest.a.label}\nUse a rescue kit`, "Target found");
+      return;
+    }
+    const correct = (nearest.a.type === "bird" && state.selectedItem === "box") ||
+      (nearest.a.type === "fox" && state.selectedItem === "crate") ||
+      (nearest.a.type === "rabbit" && state.selectedItem === "crate") ||
+      (nearest.a.type === "turtle" && state.selectedItem === "crate");
+    if (!correct) {
+      showToast("That rescue kit is not the right match");
+      setScanner("Species match required", "Check kit");
+      return;
+    }
+    nearest.a.rescued = true;
+    state.rescued++;
+    state.score += 100;
+    updateHud();
+    showToast(`${nearest.a.label} safely rescued`);
+    setScanner("Rescue confirmed", "Animal safe");
+    if (state.rescued >= 4) document.getElementById("rescueObjective").classList.add("complete");
+    return;
+  }
+
+  litter.forEach((item, i) => {
+    if (!litterState[i] && Math.hypot(p.x - item.x, p.y - item.y) < 40) {
+      litterState[i] = true;
+      state.litter++;
+      state.score += 50;
+      updateHud();
+      showToast("Litter removed");
+    }
+  });
+
+  if (!state.gateRepaired && Math.hypot(p.x - 774, p.y - 470) < 65) {
+    if (state.selectedItem === "repair") {
+      state.gateRepaired = true;
+      state.score += 75;
+      updateHud();
+      showToast("Stream gate repaired");
+      document.getElementById("gateObjective").classList.add("complete");
+    } else {
+      showToast("Select the repair kit to fix the gate");
+    }
+  }
+}
+
+function updateHud() {
+  document.getElementById("rescuedCount").textContent = `${state.rescued} / 4`;
+  document.getElementById("score").textContent = String(state.score).padStart(3, "0");
+  document.getElementById("litterObjective").innerHTML = `<span></span>Remove litter ${state.litter} / 6`;
+  if (state.litter >= 6) document.getElementById("litterObjective").classList.add("complete");
+}
+
+function selectItem(item) {
+  state.selectedItem = item;
+  document.querySelectorAll(".slot").forEach(slot => {
+    slot.classList.toggle("active", slot.dataset.slot === item);
+  });
+  setScanner(item === "scanner" ? "Press E to scan" : `${item[0].toUpperCase()}${item.slice(1)} selected`);
+}
+
+window.addEventListener("keydown", event => {
+  const key = event.key.toLowerCase();
+  state.keys[event.key] = true;
+  state.keys[key] = true;
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","Shift"].includes(event.key)) event.preventDefault();
+  if (key === "e") interact();
+  if (key === "1") selectItem("scanner");
+  if (key === "2") selectItem("crate");
+  if (key === "3") selectItem("box");
+  if (key === "4") selectItem("repair");
+  if (key === "escape") togglePause();
+});
+
+window.addEventListener("keyup", event => {
+  state.keys[event.key] = false;
+  state.keys[event.key.toLowerCase()] = false;
+});
+
+document.querySelectorAll(".slot").forEach(slot => {
+  slot.addEventListener("click", () => selectItem(slot.dataset.slot));
+});
+
+function togglePause() {
+  state.paused = !state.paused;
+  showToast(state.paused ? "Game paused" : "Rescue resumed");
+}
+document.getElementById("pauseButton").addEventListener("click", togglePause);
+
+setInterval(() => {
+  if (!state.paused && state.seconds > 0) {
+    state.seconds--;
+    const minutes = Math.floor(state.seconds / 60);
+    const seconds = state.seconds % 60;
+    document.getElementById("timeLeft").textContent =
+      `${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;
+  }
+}, 1000);
+
+function gameLoop() {
+  updatePlayer();
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+updateHud();
+gameLoop();
