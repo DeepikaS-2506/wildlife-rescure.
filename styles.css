@@ -5,6 +5,11 @@
   --cream: #f6f3df;
   --gold: #dfb45b;
   --panel: #f9f8ee;
+  --text-heading: #15392d;
+  --text-primary: #274936;
+  --text-muted: #63785b;
+  --text-on-green: #fff8dc;
+  --text-accent: #b65f43;
 }
 
 * { box-sizing: border-box; }
@@ -19,6 +24,41 @@ body {
     radial-gradient(circle at 15% 20%, rgba(255,255,255,.5), transparent 24rem),
     linear-gradient(135deg, #dce8c7 0%, #b9cfaa 100%);
   font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+h1, h2, h3, .brand h1, .tutorial-card h2, .level-result h2 {
+  color: var(--text-heading);
+}
+
+p, li, .safe-route p, .tutorial-card p, .level-result p {
+  color: var(--text-primary);
+}
+
+.brand p,
+.status span,
+.panel-heading,
+.scanner-title,
+.inventory-title,
+.location-card small,
+.terrain-legend,
+.hud-progress-title {
+  color: var(--text-muted);
+}
+
+.status strong,
+.location-card strong,
+.side-panel h2,
+.safe-route-title,
+.resource-list strong,
+.tutorial-card h2,
+.level-result h2 {
+  color: var(--text-heading);
+}
+
+.toast,
+.restart-button,
+.pause-button {
+  color: var(--text-heading);
 }
 
 .game-shell {

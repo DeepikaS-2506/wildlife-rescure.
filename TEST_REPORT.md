@@ -144,3 +144,11 @@ The Wildlife Rescue 2D game is integrated and playable in either browser level, 
 - Verified the player crossed from y240 to y425 over the bridge.
 - Verified the player returned from y425 to y237 over the bridge.
 - Verified a position outside the bridge remains blocked.
+
+## Phase 29 - Letter Colour and Visibility Verification
+
+- Added a shared dark-green heading and primary-text palette.
+- Added a warm cream and high-contrast dark-green control palette.
+- Verified the Forest Stream HUD and tutorial remain readable.
+- Verified Coastal Wetlands HUD labels and Canvas callouts remain readable.
+- Confirmed headings, body text, timers, and resource labels use consistent colours across both levels.

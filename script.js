@@ -218,7 +218,7 @@ function drawSafePath() {
     ctx.lineWidth = 3;
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#31513a";
+    ctx.fillStyle = "#15392d";
     ctx.font = "bold 9px sans-serif";
     ctx.fillText(String(index + 1), checkpoint.x, checkpoint.y + 3);
     ctx.fillStyle = "#31513a";
@@ -766,7 +766,7 @@ function drawPlayer() {
   ctx.fillStyle = "rgba(23,55,44,.82)";
   roundedRect(ctx, p.x - 28, p.y + 32, 56, 16, 8);
   ctx.fill();
-  ctx.fillStyle = "#fff9dc";
+  ctx.fillStyle = "#fff8dc";
   ctx.font = "bold 8px sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("RANGER", p.x, p.y + 43);
