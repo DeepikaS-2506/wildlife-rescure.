@@ -38,6 +38,14 @@ const state = {
 };
 window.wildlifeRescueState = state;
 
+const safeBridge = {
+  left: 677,
+  right: 793,
+  top: 220,
+  bottom: 560,
+  centerX: 735,
+};
+
 const fallenLogs = [
 ];
 
@@ -286,7 +294,7 @@ function drawTree(x, y, size) {
 
 function drawForestBridge() {
   ctx.save();
-  ctx.translate(735, 390);
+  ctx.translate(safeBridge.centerX, 390);
   ctx.fillStyle = "#a98658";
   roundedRect(ctx, -58, -150, 116, 300, 18);
   ctx.fill();
@@ -845,7 +853,10 @@ function riverBounds(y) {
 }
 
 function onSafeBridge(x, y) {
-  return Math.abs(x - 735) < 58 && y > 240 && y < 540;
+  return x >= safeBridge.left &&
+    x <= safeBridge.right &&
+    y >= safeBridge.top &&
+    y <= safeBridge.bottom;
 }
 
 function isTerrainBlocked(x, y, radius = 18) {

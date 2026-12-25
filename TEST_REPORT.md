@@ -134,3 +134,13 @@ The Wildlife Rescue 2D game is integrated and playable in either browser level, 
 - Removed fallen-log river blockers and four secondary rock/bush obstacles.
 - Verified downward movement crosses from y300 to y426 on the bridge.
 - Verified a position off the bridge remains blocked.
+
+## Phase 28 - Bridge Collision Verification
+
+- Added one shared bridge rectangle for rendering and collision.
+- Verified the top bank coordinate is unobstructed.
+- Verified the bridge center is unobstructed.
+- Verified the bottom bank coordinate is unobstructed.
+- Verified the player crossed from y240 to y425 over the bridge.
+- Verified the player returned from y425 to y237 over the bridge.
+- Verified a position outside the bridge remains blocked.
