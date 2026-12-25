@@ -98,3 +98,13 @@ The Wildlife Rescue 2D game is integrated and playable in either browser level, 
 - Verified the matching animal rescue is only allowed after the kit is collected.
 - Added a wooden river bridge and preserved stepping-stone crossing as a fallback.
 - Added fern, mushroom, flower, and natural decoration details to the forest.
+
+## Phase 24 - E Rescue and Safe River Crossing Verification
+
+- First-aid kit collection uses E.
+- Giving a matching kit to an injured animal uses E.
+- A second E confirmation completes the rescue.
+- Removed stepping-stone crossing as a river route.
+- The wooden bridge is the only permitted river crossing corridor.
+- Testing confirmed the ranger can cross from x710 to x766 on the bridge route.
+- Testing confirmed an off-bridge river position remains blocked.

@@ -33,14 +33,6 @@ const state = {
 };
 window.wildlifeRescueState = state;
 
-const steppingStones = [
-  { x: 640, y: 315, rx: 28, ry: 18 },
-  { x: 661, y: 350, rx: 26, ry: 18 },
-  { x: 631, y: 386, rx: 25, ry: 18 },
-  { x: 660, y: 424, rx: 24, ry: 18 },
-  { x: 641, y: 462, rx: 23, ry: 18 },
-];
-
 const fallenLogs = [
   { x: 350, y: 455, length: 110, angle: -.18 },
   { x: 870, y: 425, length: 90, angle: .32 },
@@ -65,10 +57,10 @@ const bushObstacles = [
 ];
 
 const animals = [
-  { x: 420, y: 240, type: "deer", label: "Injured fawn", icon: "D", rescueRange: 48, rescued: false, injury: "Bent foreleg" },
-  { x: 825, y: 175, type: "bird", label: "Injured sparrow", icon: "B", rescueRange: 42, rescued: false, injury: "Wing injury" },
-  { x: 1050, y: 500, type: "fox", label: "Red fox kit", icon: "F", rescueRange: 42, rescued: false, injury: "Litter snag" },
-  { x: 330, y: 580, type: "rabbit", label: "Cottontail", icon: "R", rescueRange: 48, rescued: false, injury: "Small paw wound", starter: true },
+  { x: 420, y: 240, type: "deer", label: "Injured fawn", icon: "D", rescueRange: 48, rescued: false, kitGiven: false, injury: "Bent foreleg" },
+  { x: 825, y: 175, type: "bird", label: "Injured sparrow", icon: "B", rescueRange: 42, rescued: false, kitGiven: false, injury: "Wing injury" },
+  { x: 1050, y: 500, type: "fox", label: "Red fox kit", icon: "F", rescueRange: 42, rescued: false, kitGiven: false, injury: "Litter snag" },
+  { x: 330, y: 580, type: "rabbit", label: "Cottontail", icon: "R", rescueRange: 48, rescued: false, kitGiven: false, injury: "Small paw wound", starter: true },
 ];
 
 const litter = [
@@ -181,10 +173,6 @@ function drawRiver() {
   }
   ctx.restore();
 
-  [[640,315],[661,350],[631,386],[660,424],[641,462]].forEach(([x,y], i) => {
-    ellipse(ctx, x, y, 26 - i, 18 - i, "#8f9272");
-    ellipse(ctx, x - 5, y - 4, 18 - i, 9 - i, "#aaa987");
-  });
 }
 
 function drawBush(x, y, scale = 1) {
@@ -225,7 +213,7 @@ function drawTree(x, y, size) {
 
 function drawForestBridge() {
   ctx.save();
-  ctx.translate(640, 390);
+  ctx.translate(735, 390);
   ctx.rotate(-Math.PI / 2);
   ctx.fillStyle = "#ad8758";
   roundedRect(ctx, -95, -26, 190, 52, 12);
@@ -245,6 +233,21 @@ function drawForestBridge() {
   ctx.fillRect(-105, -30, 210, 8);
   ctx.fillRect(-105, 22, 210, 8);
   ctx.restore();
+
+  ctx.fillStyle = "#55724e";
+  ctx.font = "bold 9px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("SAFE BRIDGE", 735, 390);
+
+  ctx.fillStyle = "#dfe9c9";
+  ctx.strokeStyle = "#55724e";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(735, 500, 14, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#55724e";
+  ctx.font = "bold 8px sans-serif";
+  ctx.fillText("ONE SAFE CROSSING", 735, 527);
 }
 
 function drawFirstAidKits() {
@@ -748,16 +751,13 @@ function riverBounds(y) {
   return { left: 610 - t * 80, right: 760 + t * 20 };
 }
 
-function onSteppingStone(x, y) {
-  if (Math.abs(x - 640) < 28 && y > 295 && y < 485) return true;
-  return steppingStones.some(stone =>
-    ((x - stone.x) / stone.rx) ** 2 + ((y - stone.y) / stone.ry) ** 2 <= 1
-  );
+function onSafeBridge(x, y) {
+  return Math.abs(x - 735) < 34 && y > 295 && y < 485;
 }
 
 function isTerrainBlocked(x, y, radius = 18) {
   const bounds = riverBounds(y);
-  if (x + radius > bounds.left && x - radius < bounds.right && !onSteppingStone(x, y)) {
+  if (x + radius > bounds.left && x - radius < bounds.right && !onSafeBridge(x, y)) {
     return true;
   }
 
@@ -1078,6 +1078,14 @@ function interact() {
       setScanner("First-aid kit required", "Kit missing");
       return;
     }
+    if (!nearest.a.kitGiven) {
+      nearest.a.kitGiven = true;
+      state.score += 25;
+      updateHud();
+      showToast(`First-aid kit given to ${nearest.a.label}`);
+      setScanner("Press E again to rescue", "Care applied");
+      return;
+    }
     nearest.a.rescued = true;
     state.rescued++;
     state.score += 100;
@@ -1168,7 +1176,7 @@ function selectItem(item) {
 }
 
 window.addEventListener("keydown", event => {
-  const key = event.key.toLowerCase();
+  const key = event.code === "KeyE" ? "e" : event.key.toLowerCase();
   if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key)) {
     state.keys[event.key] = true;
     event.preventDefault();
