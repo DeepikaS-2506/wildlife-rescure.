@@ -274,6 +274,7 @@ function drawPlayer() {
   const walk = p.moving ? Math.sin(p.step) : 0;
   ctx.save();
   ctx.translate(p.x, p.y);
+  ctx.scale(p.facing === "left" ? -1 : 1, 1);
   ellipse(0, 21, 18, 7, "rgba(42,70,42,.22)");
   ctx.strokeStyle = "#5a4432";
   ctx.lineWidth = 7;
@@ -294,6 +295,18 @@ function drawPlayer() {
   ctx.beginPath(); ctx.moveTo(-12,-22); ctx.quadraticCurveTo(-10,-32,0,-34);
   ctx.quadraticCurveTo(10,-32,12,-22); ctx.lineTo(15,-20);
   ctx.quadraticCurveTo(0,-16,-15,-20); ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = "#31513a";
+  if (p.facing === "left" || p.facing === "right") {
+    ellipse(4, -20, 1.2, 1.2, "#31513a");
+    ctx.fillStyle = "#efdfad";
+    ctx.beginPath();
+    ctx.moveTo(8, -18); ctx.lineTo(13, -16); ctx.lineTo(8, -14);
+    ctx.closePath(); ctx.fill();
+  } else if (p.facing === "down") {
+    ellipse(-3, -19, 1.2, 1.2, "#31513a");
+    ellipse(3, -19, 1.2, 1.2, "#31513a");
+  }
   ctx.restore();
 
   const nearest = nearestSwitch();

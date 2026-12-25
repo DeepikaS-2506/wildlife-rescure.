@@ -68,3 +68,12 @@ The Wildlife Rescue 2D game is integrated and playable in either browser level, 
 - Level navigation links and shared CSS/JavaScript assets are connected.
 - Restart controls reset active Level 1 and Level 2 state.
 - Victory and Game Over panels were tested for the outcome paths.
+
+## Phase 21 - Player Direction Verification
+
+- Level 1 right movement sets the ranger facing right.
+- Level 1 left movement flips the ranger facing left.
+- Up movement uses the ranger back-facing pose.
+- Down movement uses the forward-facing pose.
+- Releasing movement keys preserves the most recent facing direction.
+- Level 2 uses the same explicit direction state and horizontal face correction.

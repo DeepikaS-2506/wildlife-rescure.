@@ -495,11 +495,10 @@ function drawLitter() {
 function drawPlayer() {
   const p = state.player;
   const walk = p.moving ? Math.sin(p.step) : 0;
-  const rotations = { down: 0, up: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 };
 
   ctx.save();
   ctx.translate(p.x, p.y);
-  ctx.rotate(rotations[p.facing] || 0);
+  ctx.scale(p.facing === "left" ? -1 : 1, 1);
 
   ellipse(ctx, 0, 21, 18, 7, "rgba(42,70,42,.22)");
 
@@ -565,20 +564,27 @@ function drawPlayer() {
   ctx.fillStyle = "#4f693f";
   ctx.fillRect(-2, -33, 4, 10);
 
-  ctx.fillStyle = "#4d5d3d";
-  ctx.beginPath();
-  ctx.ellipse(0, 3, 16, 19, 0, Math.PI * .08, Math.PI * .92);
-  ctx.fill();
-  ctx.fillStyle = "#efdfad";
-  ctx.beginPath();
-  ctx.moveTo(-14, -4); ctx.lineTo(-19, 5); ctx.lineTo(-11, 9); ctx.closePath();
-  ctx.fill();
-
   ctx.fillStyle = "#31513a";
-  ctx.beginPath();
-  ctx.arc(-3, -19, 1.2, 0, Math.PI * 2);
-  ctx.arc(3, -19, 1.2, 0, Math.PI * 2);
-  ctx.fill();
+  if (p.facing === "left" || p.facing === "right") {
+    ellipse(ctx, 4, -20, 1.2, 1.2, "#31513a");
+    ctx.fillStyle = "#efdfad";
+    ctx.beginPath();
+    ctx.moveTo(8, -18);
+    ctx.lineTo(13, -16);
+    ctx.lineTo(8, -14);
+    ctx.closePath();
+    ctx.fill();
+  } else if (p.facing === "down") {
+    ellipse(ctx, -3, -19, 1.2, 1.2, "#31513a");
+    ellipse(ctx, 3, -19, 1.2, 1.2, "#31513a");
+    ctx.fillStyle = "#efdfad";
+    ellipse(ctx, 0, -15, 3.5, 2, "#efdfad");
+  } else {
+    ctx.fillStyle = "#4d5d3d";
+    ctx.beginPath();
+    ctx.ellipse(0, 3, 16, 19, 0, Math.PI * .08, Math.PI * .92);
+    ctx.fill();
+  }
   ctx.restore();
 
   const nearest = nearestAnimal();
