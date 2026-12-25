@@ -903,6 +903,24 @@ function hideTutorial() {
   document.getElementById("tutorialCard").classList.add("hidden");
 }
 
+function showRescueConfirmation(animal) {
+  const facts = {
+    deer: "Fawns stay with cover while their mothers forage nearby.",
+    bird: "Small birds need a quiet, warm recovery area.",
+    fox: "Fox kits are curious and should be observed by wildlife professionals.",
+    rabbit: "Wild rabbits can hide signs of injury and need gentle handling.",
+  };
+  const card = document.getElementById("rescueConfirmation");
+  document.getElementById("confirmationTitle").textContent =
+    `${animal.label} safely rescued`;
+  document.getElementById("confirmationText").textContent = facts[animal.type] || "Wildlife care team notified.";
+  card.hidden = false;
+  clearTimeout(showRescueConfirmation.timer);
+  showRescueConfirmation.timer = setTimeout(() => {
+    card.hidden = true;
+  }, 3200);
+}
+
 function interact() {
   if (state.paused) return;
   const p = state.player;
@@ -910,6 +928,7 @@ function interact() {
   const nearest = nearestAnimal();
   if (nearest && nearest.d < nearest.a.rescueRange) {
     if (state.selectedItem === "scanner") {
+      nearest.a.scanned = true;
       showToast(`Scan target: ${nearest.a.label} — ${nearest.a.injury}`);
       setScanner(`${nearest.a.label}\n${nearest.a.injury}`, "Target found");
       if (state.tutorialActive && state.tutorialStage === "scan" && nearest.a.starter) {
@@ -921,6 +940,12 @@ function interact() {
           "Got it"
         );
       }
+      return;
+    }
+    if (!nearest.a.scanned) {
+      showToast("Scan the animal first");
+      setScanner("Scanner needed before rescue", "Scan target");
+      selectItem("scanner");
       return;
     }
     const correct = (nearest.a.type === "bird" && state.selectedItem === "box") ||
@@ -939,6 +964,7 @@ function interact() {
     updateHud();
     showToast(`${nearest.a.label} safely rescued`);
     setScanner("Rescue confirmed", "Animal safe");
+    showRescueConfirmation(nearest.a);
     if (state.tutorialActive && state.tutorialStage === "rescue" && nearest.a.starter) {
       state.tutorialStage = "complete";
       state.tutorialComplete = true;

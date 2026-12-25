@@ -265,6 +265,44 @@ body {
   cursor: pointer;
 }
 
+.rescue-confirmation {
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  z-index: 5;
+  width: min(390px, calc(100% - 40px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid rgba(255,255,255,.78);
+  border-radius: 10px;
+  background: rgba(248,247,226,.97);
+  box-shadow: 0 10px 24px rgba(38,71,46,.22);
+}
+.rescue-confirmation[hidden] { display: none; }
+.confirmation-mark {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #668f58;
+  color: white;
+  font-size: 20px;
+  font-weight: 800;
+}
+.rescue-confirmation small {
+  color: #788d68;
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+}
+.rescue-confirmation h2 { margin: 2px 0 2px; font-family: Georgia, serif; font-size: 16px; }
+.rescue-confirmation p { margin: 0; color: #627357; font-size: 10px; }
+
 .pause-button {
   position: absolute; right: 12px; top: 12px;
   width: 36px; height: 36px;
