@@ -3,21 +3,78 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Wildlife Rescue - Level 2</title>
+    <title>Wildlife Rescue - Coastal Wetlands</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <main class="game-shell" style="place-items:center; grid-template-rows:1fr;">
-      <section class="level-result" role="dialog" aria-label="Level 2 unlocked" style="position:relative; left:auto; top:auto; transform:none;">
-        <span>Next mission</span>
-        <h2>Level 2 - Coastal Wetlands</h2>
-        <p>The Forest Stream level is complete. Coastal Wetlands is ready for the next rescue phase.</p>
-        <div class="result-actions">
-          <a href="index.html" style="text-decoration:none;">
-            <button type="button">Return to Level 1</button>
-          </a>
+    <main class="game-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">WR</span>
+          <div>
+            <p>Wildlife Rescue</p>
+            <h1>Coastal Wetlands</h1>
+          </div>
+        </div>
+        <div class="status">
+          <div><span>Switches</span><strong id="switchCount">0 / 3</strong></div>
+          <div><span>Time</span><strong id="levelTime">10:00</strong></div>
+          <div><span>Score</span><strong id="levelScore">000</strong></div>
+        </div>
+      </header>
+
+      <section class="game-layout">
+        <aside class="side-panel">
+          <div class="panel-heading"><span>Mission</span><span class="level-tag">Level 2</span></div>
+          <h2>Mangrove Puzzle</h2>
+          <ul class="objectives" id="objectives">
+            <li id="switchOneObjective"><span></span>Activate Tide Switch A</li>
+            <li id="switchTwoObjective"><span></span>Activate Mangrove Switch B</li>
+            <li id="switchThreeObjective"><span></span>Activate Water-flow Switch C</li>
+            <li id="gateObjective"><span></span>Open inner wetland gate</li>
+          </ul>
+
+          <div class="safe-route">
+            <div class="safe-route-title"><span>Path Status</span><b id="pathStatus">Locked</b></div>
+            <p id="pathText">Activate all three switches to open the inner boardwalk.</p>
+          </div>
+
+          <div class="inventory">
+            <div class="inventory-title">Controls</div>
+            <div class="inventory-slots">
+              <div class="slot active"><b>WASD</b><span>↑</span><small>Move</small></div>
+              <div class="slot active"><b>E</b><span>⚡</span><small>Interact</small></div>
+              <div class="slot"><b>Shift</b><span>»</span><small>Careful</small></div>
+              <div class="slot"><b>Esc</b><span>Ⅱ</span><small>Pause</small></div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="levelCanvas" width="1280" height="720" aria-label="Coastal wetlands environmental switch puzzle"></canvas>
+          <div class="location-card">
+            <span class="location-dot"></span>
+            <div><small>Current area</small><strong id="areaName">Boardwalk Entry</strong></div>
+          </div>
+          <div class="toast" id="levelToast" role="status" aria-live="polite"></div>
+          <div class="level-result" id="switchComplete" role="dialog" aria-label="Switch puzzle complete" hidden>
+            <span>Environmental Puzzle Complete</span>
+            <h2>Inner Wetland Open</h2>
+            <p id="completionText">All three switches are active. The inner boardwalk route is available.</p>
+            <div class="result-actions">
+              <button type="button" id="resetLevel">Reset Puzzle</button>
+              <button type="button" id="returnForest">Return to Forest</button>
+            </div>
+          </div>
         </div>
       </section>
+
+      <footer class="controls">
+        <span><kbd>WASD</kbd> Move</span>
+        <span><kbd>E</kbd> Activate switch</span>
+        <span><kbd>Shift</kbd> Move carefully</span>
+      </footer>
     </main>
+    <script src="level2.js"></script>
   </body>
 </html>
