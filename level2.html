@@ -88,11 +88,12 @@
           </div>
           <div class="toast" id="levelToast" role="status" aria-live="polite"></div>
           <div class="level-result" id="switchComplete" role="dialog" aria-label="Switch puzzle complete" hidden>
-            <span>Environmental Puzzle Complete</span>
-            <h2>Inner Wetland Open</h2>
-            <p id="completionText">All three switches are active. The inner boardwalk route is available.</p>
+            <span id="outcomeLabel">Environmental Puzzle Complete</span>
+            <h2 id="outcomeTitle">Inner Wetland Open</h2>
+            <p id="completionText">All three switches are active. Continue to complete the rescue objectives.</p>
             <div class="result-actions">
-              <button type="button" id="resetLevel">Reset Puzzle</button>
+              <button type="button" id="continueMission">Continue Mission</button>
+              <button type="button" id="resetLevel">Play Level Again</button>
               <button type="button" id="returnForest">Return to Forest</button>
             </div>
           </div>

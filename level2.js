@@ -475,6 +475,7 @@ function updatePlayer(deltaSeconds) {
       if (state.hearts === 0) {
         state.paused = true;
         showToast("Rescue failed — tide hazard");
+        showGameOver("You ran out of hearts.");
       }
     }
   }
@@ -523,6 +524,7 @@ function activateSwitches() {
     if (state.rescues >= 3) {
       document.getElementById("rescueObjective").classList.add("complete");
     }
+    checkLevelOutcome();
     return;
   }
 
@@ -577,7 +579,7 @@ function activateSwitches() {
       document.getElementById("pathStatus").textContent = "Open";
       document.getElementById("pathText").textContent = "The repair kit unlocked the inner wetland boardwalk.";
       document.getElementById("gateObjective").classList.add("complete");
-      document.getElementById("switchComplete").hidden = false;
+      checkLevelOutcome();
     } else {
       document.getElementById("pathStatus").textContent = "Gate Locked";
       document.getElementById("pathText").textContent = "A repair kit is required to open the gate.";
@@ -620,6 +622,36 @@ function updateHud() {
   }
 }
 
+function checkLevelOutcome() {
+  if (state.paused) return;
+  if (state.switches.every(s => s.active) && state.gateOpen &&
+      state.rescues >= 3) {
+    state.paused = true;
+    state.scoreDetails.bonus = state.hearts * 50 +
+      Math.max(0, Math.floor(state.seconds / 60) * 25);
+    state.score = state.scoreDetails.rescues + state.scoreDetails.switches +
+      state.scoreDetails.gate + state.scoreDetails.bonus;
+    updateHud();
+    document.getElementById("outcomeLabel").textContent = "Mission complete";
+    document.getElementById("outcomeTitle").textContent =
+      state.hearts === 3 ? "Three-heart victory!" : "Coastal Wetlands complete!";
+    document.getElementById("completionText").textContent =
+      `3 animals rescued, 3 switches activated, gate opened. Final score: ${state.score}.`;
+    document.getElementById("continueMission").hidden = true;
+    document.getElementById("switchComplete").hidden = false;
+  }
+}
+
+function showGameOver(reason) {
+  state.paused = true;
+  document.getElementById("outcomeLabel").textContent = "Mission failed";
+  document.getElementById("outcomeTitle").textContent = "Game Over";
+  document.getElementById("completionText").textContent =
+    `${reason} Progress: ${state.rescues}/3 rescues, ${state.switches.filter(s => s.active).length}/3 switches.`;
+  document.getElementById("continueMission").hidden = true;
+  document.getElementById("switchComplete").hidden = false;
+}
+
 function updateObjectives() {
   state.switches.forEach((s, index) => {
     if (s.active) document.querySelectorAll(".objectives li")[index].classList.add("complete");
@@ -642,6 +674,9 @@ window.addEventListener("blur", () => { state.keys = {}; state.player.moving = f
 
 document.getElementById("resetLevel").addEventListener("click", () => window.location.reload());
 document.getElementById("returnForest").addEventListener("click", () => { window.location.href = "index.html"; });
+document.getElementById("continueMission").addEventListener("click", () => {
+  document.getElementById("switchComplete").hidden = true;
+});
 
 setInterval(() => {
   if (!state.paused) {
@@ -668,6 +703,7 @@ setInterval(() => {
     if (state.seconds === 0) {
       state.paused = true;
       showToast("Time expired — rescue mission failed");
+      showGameOver("The 10-minute timer expired.");
     }
   }
 }, 1000);
