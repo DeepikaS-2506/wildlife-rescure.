@@ -11,6 +11,7 @@ const state = {
   seconds: 480,
   selectedItem: "scanner",
   paused: false,
+  collisionToastAt: 0,
   player: {
     x: 224,
     y: 584,
@@ -42,6 +43,15 @@ const rockObstacles = [
   { x: 990, y: 350, r: 20 },
   { x: 455, y: 155, r: 18 },
   { x: 840, y: 290, r: 23 },
+];
+
+const bushObstacles = [
+  { x: 260, y: 230, rx: 28, ry: 23 },
+  { x: 500, y: 270, rx: 24, ry: 20 },
+  { x: 860, y: 520, rx: 28, ry: 23 },
+  { x: 1000, y: 610, rx: 24, ry: 21 },
+  { x: 380, y: 600, rx: 24, ry: 21 },
+  { x: 1100, y: 220, rx: 26, ry: 22 },
 ];
 
 const animals = [
@@ -644,7 +654,20 @@ function isTerrainBlocked(x, y, radius = 18) {
     return true;
   }
 
-  return fallenLogs.some(log => {
+  if (bushObstacles.some(bush =>
+    ((x - bush.x) / (bush.rx + radius * .65)) ** 2 +
+    ((y - bush.y) / (bush.ry + radius * .65)) ** 2 < 1
+  )) {
+    return true;
+  }
+
+  if (trees.some(([treeX, treeY, size]) =>
+    Math.hypot(x - treeX, y - (treeY - size * .12)) < size * .58 + radius * .62
+  )) {
+    return true;
+  }
+
+  if (fallenLogs.some(log => {
     const ca = Math.cos(-log.angle);
     const sa = Math.sin(-log.angle);
     const dx = x - log.x;
@@ -653,7 +676,24 @@ function isTerrainBlocked(x, y, radius = 18) {
     const localY = dx * sa + dy * ca;
     return Math.abs(localX) < log.length / 2 + radius * .35 &&
       Math.abs(localY) < 14 + radius * .35;
-  });
+  })) {
+    return true;
+  }
+
+  if (x + radius > 100 && x - radius < 215 && y + radius > 480 && y - radius < 592) {
+    return true;
+  }
+
+  if (x + radius > 975 && x - radius < 1095 && y + radius > 55 && y - radius < 129) {
+    return true;
+  }
+
+  if (!state.gateRepaired &&
+      x + radius > 730 && x - radius < 820 && y + radius > 448 && y - radius < 532) {
+    return true;
+  }
+
+  return false;
 }
 
 function updatePlayer(deltaSeconds = 1 / 60) {
@@ -679,8 +719,15 @@ function updatePlayer(deltaSeconds = 1 / 60) {
   const nextX = Math.max(p.r + 10, Math.min(1280 - p.r - 10, p.x + dx));
   const nextY = Math.max(p.r + 10, Math.min(720 - p.r - 10, p.y + dy));
 
-  if (!isTerrainBlocked(nextX, p.y, p.r)) p.x = nextX;
-  if (!isTerrainBlocked(p.x, nextY, p.r)) p.y = nextY;
+  const blockedX = isTerrainBlocked(nextX, p.y, p.r);
+  const blockedY = isTerrainBlocked(p.x, nextY, p.r);
+  if (!blockedX) p.x = nextX;
+  if (!blockedY) p.y = nextY;
+
+  if ((blockedX || blockedY) && performance.now() - state.collisionToastAt > 900) {
+    state.collisionToastAt = performance.now();
+    showToast("Blocked — find a safe route");
+  }
 
   if (Math.abs(dx) > Math.abs(dy)) p.facing = dx < 0 ? "left" : "right";
   else p.facing = dy < 0 ? "up" : "down";
