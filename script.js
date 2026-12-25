@@ -39,26 +39,22 @@ const state = {
 window.wildlifeRescueState = state;
 
 const fallenLogs = [
-  { x: 350, y: 455, length: 110, angle: -.18 },
-  { x: 870, y: 425, length: 90, angle: .32 },
 ];
 
 const rockObstacles = [
-  { x: 430, y: 595, r: 25 },
-  { x: 250, y: 470, r: 18 },
-  { x: 920, y: 545, r: 30 },
-  { x: 990, y: 350, r: 20 },
-  { x: 455, y: 155, r: 18 },
-  { x: 840, y: 290, r: 23 },
+  { x: 250, y: 470, r: 16 },
+  { x: 990, y: 350, r: 18 },
+  { x: 455, y: 155, r: 16 },
+  { x: 840, y: 290, r: 18 },
 ];
 
 const bushObstacles = [
-  { x: 260, y: 230, rx: 28, ry: 23 },
-  { x: 500, y: 270, rx: 24, ry: 20 },
-  { x: 860, y: 520, rx: 28, ry: 23 },
-  { x: 1000, y: 610, rx: 24, ry: 21 },
-  { x: 380, y: 600, rx: 24, ry: 21 },
-  { x: 1100, y: 220, rx: 26, ry: 22 },
+  { x: 260, y: 230, rx: 24, ry: 20 },
+  { x: 500, y: 270, rx: 20, ry: 18 },
+  { x: 860, y: 520, rx: 24, ry: 20 },
+  { x: 1000, y: 610, rx: 20, ry: 18 },
+  { x: 380, y: 600, rx: 20, ry: 18 },
+  { x: 1100, y: 220, rx: 22, ry: 19 },
 ];
 
 const animals = [
@@ -157,8 +153,10 @@ function drawSafePath() {
   const points = [
     { x: 300, y: 550 },
     { x: 500, y: 520 },
+    { x: 735, y: 300 },
     { x: 735, y: 390 },
-    { x: 900, y: 430 },
+    { x: 735, y: 520 },
+    { x: 900, y: 520 },
     { x: 1050, y: 500 },
   ];
 
@@ -289,24 +287,23 @@ function drawTree(x, y, size) {
 function drawForestBridge() {
   ctx.save();
   ctx.translate(735, 390);
-  ctx.rotate(-Math.PI / 2);
-  ctx.fillStyle = "#ad8758";
-  roundedRect(ctx, -95, -26, 190, 52, 12);
+  ctx.fillStyle = "#a98658";
+  roundedRect(ctx, -58, -150, 116, 300, 18);
   ctx.fill();
   ctx.strokeStyle = "#d7b778";
   ctx.lineWidth = 4;
   ctx.stroke();
   ctx.strokeStyle = "#80613f";
   ctx.lineWidth = 3;
-  for (let x = -82; x <= 82; x += 20) {
+  for (let y = -130; y <= 130; y += 20) {
     ctx.beginPath();
-    ctx.moveTo(x, -24);
-    ctx.lineTo(x, 24);
+    ctx.moveTo(-56, y);
+    ctx.lineTo(56, y);
     ctx.stroke();
   }
   ctx.fillStyle = "#72593e";
-  ctx.fillRect(-105, -30, 210, 8);
-  ctx.fillRect(-105, 22, 210, 8);
+  ctx.fillRect(-64, -150, 128, 10);
+  ctx.fillRect(-64, 140, 128, 10);
   ctx.restore();
 
   ctx.fillStyle = "#55724e";
@@ -848,7 +845,7 @@ function riverBounds(y) {
 }
 
 function onSafeBridge(x, y) {
-  return Math.abs(x - 735) < 34 && y > 295 && y < 485;
+  return Math.abs(x - 735) < 58 && y > 240 && y < 540;
 }
 
 function isTerrainBlocked(x, y, radius = 18) {

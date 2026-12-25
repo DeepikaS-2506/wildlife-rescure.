@@ -126,3 +126,11 @@ The Wildlife Rescue 2D game is integrated and playable in either browser level, 
 - The rescued animal remains at its original position.
 - A heart symbol and "RESCUED" label appear over the rescued animal.
 - The visible safe path turns from west-to-east at the river bridge.
+
+## Phase 27 - River Crossing and Level Difficulty Verification
+
+- Rebuilt the bridge as a wide vertical crossing aligned to the river.
+- Widened the bridge corridor for easy player movement.
+- Removed fallen-log river blockers and four secondary rock/bush obstacles.
+- Verified downward movement crosses from y300 to y426 on the bridge.
+- Verified a position off the bridge remains blocked.
