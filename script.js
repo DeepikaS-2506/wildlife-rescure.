@@ -19,6 +19,7 @@ const state = {
     moving: false,
     step: 0,
   },
+  lastFrameTime: null,
 };
 
 const steppingStones = [
@@ -655,7 +656,7 @@ function isTerrainBlocked(x, y, radius = 18) {
   });
 }
 
-function updatePlayer() {
+function updatePlayer(deltaSeconds = 1 / 60) {
   if (state.paused) return;
   const p = state.player;
   let dx = 0, dy = 0;
@@ -669,14 +670,14 @@ function updatePlayer() {
   }
 
   p.moving = true;
-  p.step += state.keys.Shift ? 0.12 : 0.2;
+  p.step += state.keys.Shift ? 5.2 * deltaSeconds : 9 * deltaSeconds;
 
   const length = Math.hypot(dx, dy) || 1;
-  const speed = state.keys.Shift ? 2.1 : 3.5;
-  dx = dx / length * speed;
-  dy = dy / length * speed;
-  const nextX = Math.max(28, Math.min(1252, p.x + dx));
-  const nextY = Math.max(35, Math.min(685, p.y + dy));
+  const speed = state.keys.Shift ? 125 : 210;
+  dx = dx / length * speed * Math.min(deltaSeconds, 0.05);
+  dy = dy / length * speed * Math.min(deltaSeconds, 0.05);
+  const nextX = Math.max(p.r + 10, Math.min(1280 - p.r - 10, p.x + dx));
+  const nextY = Math.max(p.r + 10, Math.min(720 - p.r - 10, p.y + dy));
 
   if (!isTerrainBlocked(nextX, p.y, p.r)) p.x = nextX;
   if (!isTerrainBlocked(p.x, nextY, p.r)) p.y = nextY;
@@ -785,7 +786,7 @@ window.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
   state.keys[event.key] = true;
   state.keys[key] = true;
-  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","Shift"].includes(event.key)) event.preventDefault();
+  if (["arrowup","arrowdown","arrowleft","arrowright"," ","shift"].includes(key)) event.preventDefault();
   if (key === "e") interact();
   if (key === "1") selectItem("scanner");
   if (key === "2") selectItem("crate");
@@ -797,6 +798,11 @@ window.addEventListener("keydown", event => {
 window.addEventListener("keyup", event => {
   state.keys[event.key] = false;
   state.keys[event.key.toLowerCase()] = false;
+});
+
+window.addEventListener("blur", () => {
+  state.keys = {};
+  state.player.moving = false;
 });
 
 document.querySelectorAll(".slot").forEach(slot => {
@@ -819,8 +825,11 @@ setInterval(() => {
   }
 }, 1000);
 
-function gameLoop() {
-  updatePlayer();
+function gameLoop(timestamp) {
+  if (state.lastFrameTime === null) state.lastFrameTime = timestamp;
+  const deltaSeconds = Math.min((timestamp - state.lastFrameTime) / 1000, 0.05);
+  state.lastFrameTime = timestamp;
+  updatePlayer(deltaSeconds);
   render();
   requestAnimationFrame(gameLoop);
 }
