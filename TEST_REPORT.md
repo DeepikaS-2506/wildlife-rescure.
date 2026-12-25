@@ -89,3 +89,12 @@ The Wildlife Rescue 2D game is integrated and playable in either browser level, 
 - Level 1 E performs scanner/rescue interaction.
 - Level 2 E rescues injured shoreline animals only.
 - Level 2 Enter activates switches and uses the supply station.
+
+## Phase 23 - Rescue Kits and Forest Environment Verification
+
+- Added species-care first-aid kits near the rabbit, fawn, bird, and fox.
+- Verified the rabbit care kit can be collected with E.
+- Verified kit collection adds to the rescue score.
+- Verified the matching animal rescue is only allowed after the kit is collected.
+- Added a wooden river bridge and preserved stepping-stone crossing as a fallback.
+- Added fern, mushroom, flower, and natural decoration details to the forest.

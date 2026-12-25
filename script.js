@@ -11,6 +11,7 @@ const state = {
   seconds: 480,
   selectedItem: "scanner",
   paused: false,
+  collectedKits: [],
   collisionToastAt: 0,
   routeUpdatedAt: 0,
   routeWarningAt: 0,
@@ -75,6 +76,13 @@ const litter = [
   { x: 940, y: 260 }, { x: 1130, y: 610 }, { x: 600, y: 650 },
 ];
 const litterState = litter.map(() => false);
+
+const firstAidKits = [
+  { x: 390, y: 260, animalType: "deer", collected: false, label: "Fawn first-aid kit" },
+  { x: 790, y: 195, animalType: "bird", collected: false, label: "Bird care kit" },
+  { x: 1015, y: 520, animalType: "fox", collected: false, label: "Wildlife first-aid kit" },
+  { x: 300, y: 610, animalType: "rabbit", collected: false, label: "Rabbit care kit" },
+];
 
 const trees = [
   [95,105,54],[210,92,45],[315,70,48],[430,95,52],[550,65,43],[650,112,50],
@@ -213,6 +221,54 @@ function drawTree(x, y, size) {
   ctx.fillStyle = "rgba(190,205,130,.32)";
   ellipse(ctx, -size * .22, -size * .42, size * .16, size * .09, "rgba(190,205,130,.32)");
   ctx.restore();
+}
+
+function drawForestBridge() {
+  ctx.save();
+  ctx.translate(640, 390);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = "#ad8758";
+  roundedRect(ctx, -95, -26, 190, 52, 12);
+  ctx.fill();
+  ctx.strokeStyle = "#d7b778";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.strokeStyle = "#80613f";
+  ctx.lineWidth = 3;
+  for (let x = -82; x <= 82; x += 20) {
+    ctx.beginPath();
+    ctx.moveTo(x, -24);
+    ctx.lineTo(x, 24);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#72593e";
+  ctx.fillRect(-105, -30, 210, 8);
+  ctx.fillRect(-105, 22, 210, 8);
+  ctx.restore();
+}
+
+function drawFirstAidKits() {
+  firstAidKits.forEach((kit) => {
+    if (kit.collected) return;
+    ctx.save();
+    ctx.translate(kit.x, kit.y);
+    ctx.fillStyle = "rgba(46,78,47,.18)";
+    ellipse(ctx, 0, 16, 17, 6, "rgba(46,78,47,.18)");
+    ctx.fillStyle = "#f4efcf";
+    roundedRect(ctx, -16, -10, 32, 24, 5);
+    ctx.fill();
+    ctx.strokeStyle = "#9b4f43";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = "#b85f50";
+    ctx.fillRect(-4, -7, 8, 18);
+    ctx.fillRect(-9, -2, 18, 8);
+    ctx.fillStyle = "#fff8dc";
+    ctx.font = "bold 8px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("KIT", 0, 26);
+    ctx.restore();
+  });
 }
 
 function drawRocks() {
@@ -621,10 +677,46 @@ function drawFlowers() {
   });
 }
 
+function drawForestDecorations() {
+  const plants = [
+    [185,260,"fern"], [470,330,"fern"], [920,240,"mushroom"], [1085,650,"fern"],
+    [540,580,"flowers"], [830,640,"flowers"], [205,650,"mushroom"], [1040,430,"fern"],
+  ];
+  plants.forEach(([x,y,type]) => {
+    ctx.save();
+    ctx.translate(x,y);
+    if (type === "fern") {
+      ctx.strokeStyle = "#557a48";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      [-18,-9,0,9,18].forEach((offset, i) => {
+        ctx.beginPath();
+        ctx.moveTo(0,16);
+        ctx.quadraticCurveTo(offset*.35,-2,offset,-14-i*1.2);
+        ctx.stroke();
+      });
+    } else if (type === "mushroom") {
+      ctx.fillStyle = "#ede1c1";
+      ctx.fillRect(-4,-2,8,16);
+      ellipse(ctx,0,-5,13,7,"#b56a52");
+      ellipse(ctx,-4,-7,3,2,"#eadab0");
+    } else {
+      [["#e8cf75", -10],["#c8b0cc",0],["#dba0a0",10]].forEach(([color,offset]) => {
+        ctx.strokeStyle = "#557a48";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(offset,12); ctx.lineTo(offset,0); ctx.stroke();
+        ellipse(ctx,offset,-2,4,4,color);
+      });
+    }
+    ctx.restore();
+  });
+}
+
 function render() {
   ctx.clearRect(0, 0, 1280, 720);
   drawGround();
   drawRiver();
+  drawForestBridge();
   drawDangerZones();
   drawPicnic();
   drawStation();
@@ -633,9 +725,11 @@ function render() {
   drawBush(260, 230, .9); drawBush(500, 270, .75); drawBush(860, 520, .9);
   drawBush(1000, 610, .7); drawBush(380, 600, .7); drawBush(1100, 220, .8);
   drawFlowers();
+  drawForestDecorations();
   trees.forEach(([x,y,s]) => drawTree(x,y,s));
   drawGate();
   drawLitter();
+  drawFirstAidKits();
   animals.forEach(drawAnimal);
   drawSafeRoute();
   drawPlayer();
@@ -655,6 +749,7 @@ function riverBounds(y) {
 }
 
 function onSteppingStone(x, y) {
+  if (Math.abs(x - 640) < 28 && y > 295 && y < 485) return true;
   return steppingStones.some(stone =>
     ((x - stone.x) / stone.rx) ** 2 + ((y - stone.y) / stone.ry) ** 2 <= 1
   );
@@ -931,6 +1026,20 @@ function interact() {
   if (state.paused) return;
   const p = state.player;
 
+  const kit = firstAidKits.find(item =>
+    !item.collected &&
+    Math.hypot(p.x - item.x, p.y - item.y) < 46
+  );
+  if (kit) {
+    kit.collected = true;
+    state.collectedKits.push(kit.animalType);
+    state.score += 25;
+    updateHud();
+    showToast(`${kit.label} collected`);
+    setScanner(`${kit.label} ready`, "Kit collected");
+    return;
+  }
+
   const nearest = nearestAnimal();
   if (nearest && nearest.d < nearest.a.rescueRange) {
     if (state.selectedItem === "scanner") {
@@ -962,6 +1071,11 @@ function interact() {
     if (!correct) {
       showToast("That rescue kit is not the right match");
       setScanner("Species match required", "Check kit");
+      return;
+    }
+    if (!state.collectedKits.includes(nearest.a.type)) {
+      showToast(`Collect the ${nearest.a.type} first-aid kit nearby`);
+      setScanner("First-aid kit required", "Kit missing");
       return;
     }
     nearest.a.rescued = true;
