@@ -50,19 +50,10 @@ const fallenLogs = [
 ];
 
 const rockObstacles = [
-  { x: 250, y: 470, r: 16 },
-  { x: 990, y: 350, r: 18 },
-  { x: 455, y: 155, r: 16 },
-  { x: 840, y: 290, r: 18 },
+  { x: 990, y: 350, r: 14 },
 ];
 
 const bushObstacles = [
-  { x: 260, y: 230, rx: 24, ry: 20 },
-  { x: 500, y: 270, rx: 20, ry: 18 },
-  { x: 860, y: 520, rx: 24, ry: 20 },
-  { x: 1000, y: 610, rx: 20, ry: 18 },
-  { x: 380, y: 600, rx: 20, ry: 18 },
-  { x: 1100, y: 220, rx: 22, ry: 19 },
 ];
 
 const animals = [
@@ -892,10 +883,6 @@ function isTerrainBlocked(x, y, radius = 18) {
     return Math.abs(localX) < log.length / 2 + radius * .35 &&
       Math.abs(localY) < 14 + radius * .35;
   })) {
-    return true;
-  }
-
-  if (x + radius > 975 && x - radius < 1095 && y + radius > 55 && y - radius < 129) {
     return true;
   }
 

@@ -152,3 +152,13 @@ The Wildlife Rescue 2D game is integrated and playable in either browser level, 
 - Verified the Forest Stream HUD and tutorial remain readable.
 - Verified Coastal Wetlands HUD labels and Canvas callouts remain readable.
 - Confirmed headings, body text, timers, and resource labels use consistent colours across both levels.
+
+## Phase 30 - River Blockade and Free Movement Verification
+
+- Removed bush and fallen-log collisions near the bridge and accessible trail.
+- Reduced rock collisions to one off-trail position.
+- Removed the picnic-table collision from accessible crossing areas.
+- Retained the river boundary and the unrepaired stream gate as the designated blockades.
+- Verified top bank, bridge center, bottom bank, letter area, and trail positions are unobstructed.
+- Verified crossing from y240 to y425 over the bridge.
+- Verified return crossing from y425 to y237 over the bridge.
