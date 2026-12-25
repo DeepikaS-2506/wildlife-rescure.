@@ -181,3 +181,11 @@ The Wildlife Rescue 2D game is integrated and playable in either browser level, 
 - Verified letter, north, south, and east approach points are unobstructed.
 - Verified only the actual river remains blocked to the west.
 - Verified E collects the letter at x820, y620.
+
+## Litter Position Verification
+
+- Moved the first litter item to x420, y300 directly below the injured fawn.
+- Added a clear collection zone around the litter.
+- Verified the litter position is not terrain-blocked.
+- Verified E removes the litter.
+- Verified litter count and score update after collection.

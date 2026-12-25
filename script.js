@@ -64,7 +64,7 @@ const animals = [
 ];
 
 const litter = [
-  { x: 330, y: 420 }, { x: 530, y: 175 }, { x: 760, y: 400 },
+  { x: 420, y: 300 }, { x: 530, y: 175 }, { x: 760, y: 400 },
   { x: 940, y: 260 }, { x: 1130, y: 610 }, { x: 600, y: 650 },
 ];
 const litterState = litter.map(() => false);
@@ -885,6 +885,10 @@ function onSafeBridge(x, y) {
 }
 
 function isTerrainBlocked(x, y, radius = 18) {
+  if (Math.hypot(x - 420, y - 300) < 60 + radius) {
+    return false;
+  }
+
   const bounds = riverBounds(y);
   if (x + radius > bounds.left && x - radius < bounds.right && !onSafeBridge(x, y)) {
     return true;
