@@ -76,6 +76,13 @@ const firstAidKits = [
   { x: 300, y: 610, animalType: "rabbit", collected: false, label: "Rabbit care kit" },
 ];
 
+const riverLetter = {
+  x: 820,
+  y: 620,
+  collected: false,
+  label: "Forest rescue letter",
+};
+
 const trees = [
   [95,105,54],[210,92,45],[315,70,48],[430,95,52],[550,65,43],[650,112,50],
   [775,78,48],[890,105,55],[1010,75,44],[1160,115,52],[1210,220,44],
@@ -343,6 +350,32 @@ function drawFirstAidKits() {
     ctx.fillText("KIT", 0, 26);
     ctx.restore();
   });
+}
+
+function drawRiverLetter() {
+  if (riverLetter.collected) return;
+  ctx.save();
+  ctx.translate(riverLetter.x, riverLetter.y);
+  ctx.fillStyle = "rgba(46,78,47,.18)";
+  ellipse(ctx, 0, 14, 18, 6, "rgba(46,78,47,.18)");
+  ctx.fillStyle = "#fff4c9";
+  ctx.strokeStyle = "#55724e";
+  ctx.lineWidth = 3;
+  roundedRect(ctx, -17, -12, 34, 24, 4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = "#b18b55";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-12, -8); ctx.lineTo(0, 2); ctx.lineTo(12, -8);
+  ctx.moveTo(-12, 8); ctx.lineTo(-5, 2);
+  ctx.moveTo(12, 8); ctx.lineTo(5, 2);
+  ctx.stroke();
+  ctx.fillStyle = "#31513a";
+  ctx.font = "bold 8px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("LETTER", 0, 26);
+  ctx.restore();
 }
 
 function drawRocks() {
@@ -825,6 +858,7 @@ function render() {
   drawGate();
   drawLitter();
   drawFirstAidKits();
+  drawRiverLetter();
   animals.forEach(drawAnimal);
   drawSafeRoute();
   drawPlayer();
@@ -868,6 +902,7 @@ function isTerrainBlocked(x, y, radius = 18) {
   }
 
   if (trees.some(([treeX, treeY, size]) =>
+    !((treeX === 690 && treeY === 680) || (treeX === 820 && treeY === 620)) &&
     Math.hypot(x - treeX, y - (treeY - size * .12)) < size * .58 + radius * .62
   )) {
     return true;
@@ -1116,6 +1151,16 @@ function showRescueConfirmation(animal) {
 function interact() {
   if (state.paused) return;
   const p = state.player;
+
+  if (!riverLetter.collected &&
+      Math.hypot(p.x - riverLetter.x, p.y - riverLetter.y) < 46) {
+    riverLetter.collected = true;
+    state.score += 25;
+    updateHud();
+    showToast("Forest rescue letter collected");
+    setScanner("Forest rescue letter collected", "Letter found");
+    return;
+  }
 
   const nearest = nearestAnimal();
   if (nearest && nearest.d < nearest.a.rescueRange) {

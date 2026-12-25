@@ -162,3 +162,12 @@ The Wildlife Rescue 2D game is integrated and playable in either browser level, 
 - Verified top bank, bridge center, bottom bank, letter area, and trail positions are unobstructed.
 - Verified crossing from y240 to y425 over the bridge.
 - Verified return crossing from y425 to y237 over the bridge.
+
+## Phase 31 - Near-River Letter and Tree Accessibility Verification
+
+- Added a collectible rescue letter beside the accessible near-river tree.
+- Removed tree collision for the two near-river trees.
+- Positioned the letter at x820, y620 on dry accessible ground.
+- Verified the letter position is not terrain-blocked.
+- Verified the near-river tree position is not terrain-blocked.
+- Verified E collects the letter and updates the score.
