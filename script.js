@@ -11,7 +11,14 @@ const state = {
   seconds: 480,
   selectedItem: "scanner",
   paused: false,
-  player: { x: 170, y: 575, r: 16, facing: "down" },
+  player: {
+    x: 224,
+    y: 584,
+    r: 18,
+    facing: "right",
+    moving: false,
+    step: 0,
+  },
 };
 
 const animals = [
@@ -300,34 +307,117 @@ function drawLitter() {
 
 function drawPlayer() {
   const p = state.player;
+  const walk = p.moving ? Math.sin(p.step) : 0;
+  const rotations = { down: 0, up: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 };
+
   ctx.save();
   ctx.translate(p.x, p.y);
-  ellipse(ctx, 0, 16, 17, 7, "rgba(42,70,42,.22)");
-  ctx.fillStyle = "#5c7d58";
-  ctx.beginPath(); ctx.ellipse(0, 7, 14, 17, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#ede8ce";
-  ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(8,0); ctx.lineTo(11,10); ctx.lineTo(-11,10); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "#d5a269";
-  ctx.beginPath(); ctx.arc(0,-10,9,0,Math.PI*2); ctx.fill();
+  ctx.rotate(rotations[p.facing] || 0);
+
+  ellipse(ctx, 0, 21, 18, 7, "rgba(42,70,42,.22)");
+
+  ctx.strokeStyle = "#5a4432";
+  ctx.lineWidth = 7;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-7, 10);
+  ctx.lineTo(-8 + walk * 4, 21);
+  ctx.moveTo(7, 10);
+  ctx.lineTo(8 - walk * 4, 21);
+  ctx.stroke();
+
+  ctx.fillStyle = "#3f4f34";
+  ctx.beginPath();
+  ctx.ellipse(-8 + walk * 4, 23, 5, 3, 0, 0, Math.PI * 2);
+  ctx.ellipse(8 - walk * 4, 23, 5, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#d8cba0";
+  ctx.beginPath();
+  ctx.moveTo(-13, 2);
+  ctx.quadraticCurveTo(-10, -12, 0, -14);
+  ctx.quadraticCurveTo(10, -12, 13, 2);
+  ctx.lineTo(10, 14);
+  ctx.quadraticCurveTo(0, 18, -10, 14);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#557b50";
+  ctx.beginPath();
+  ctx.moveTo(-11, 0);
+  ctx.lineTo(-5, -12);
+  ctx.lineTo(5, -12);
+  ctx.lineTo(11, 0);
+  ctx.lineTo(8, 12);
+  ctx.lineTo(-8, 12);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = "#aab76d";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-8, 2); ctx.lineTo(8, 2);
+  ctx.moveTo(0, -9); ctx.lineTo(0, 11);
+  ctx.stroke();
+
+  ctx.fillStyle = "#c99562";
+  ctx.beginPath();
+  ctx.arc(0, -19, 9, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#6d8a4d";
+  ctx.beginPath();
+  ctx.moveTo(-12, -22);
+  ctx.quadraticCurveTo(-10, -32, 0, -34);
+  ctx.quadraticCurveTo(10, -32, 12, -22);
+  ctx.lineTo(15, -20);
+  ctx.quadraticCurveTo(0, -16, -15, -20);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillRect(-9, -23, 18, 4);
+  ctx.fillStyle = "#4f693f";
+  ctx.fillRect(-2, -33, 4, 10);
+
   ctx.fillStyle = "#4d5d3d";
-  ctx.beginPath(); ctx.arc(0,-12,10,Math.PI,Math.PI*2); ctx.fill();
-  ctx.fillStyle = "#6d944d";
-  ctx.fillRect(-13,-14,26,5);
-  ctx.fillStyle = "#17372b";
-  ellipse(ctx, -4, -9, 1, 1, "#17372b");
-  ellipse(ctx, 4, -9, 1, 1, "#17372b");
+  ctx.beginPath();
+  ctx.ellipse(0, 3, 16, 19, 0, Math.PI * .08, Math.PI * .92);
+  ctx.fill();
+  ctx.fillStyle = "#efdfad";
+  ctx.beginPath();
+  ctx.moveTo(-14, -4); ctx.lineTo(-19, 5); ctx.lineTo(-11, 9); ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#31513a";
+  ctx.beginPath();
+  ctx.arc(-3, -19, 1.2, 0, Math.PI * 2);
+  ctx.arc(3, -19, 1.2, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 
-  ctx.fillStyle = "rgba(255,248,203,.95)";
-  ctx.strokeStyle = "#56724d";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(p.x, p.y - 40, 8, 0, Math.PI * 2);
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#31513a";
-  ctx.font = "bold 9px sans-serif";
+  const nearest = nearestAnimal();
+  const nearTarget = (nearest && nearest.d < nearest.a.rescueRange) ||
+    litter.some((item, i) => !litterState[i] && Math.hypot(p.x - item.x, p.y - item.y) < 40) ||
+    (!state.gateRepaired && Math.hypot(p.x - 774, p.y - 470) < 65);
+
+  if (nearTarget) {
+    ctx.fillStyle = "rgba(255,248,203,.96)";
+    ctx.strokeStyle = "#55724e";
+    ctx.lineWidth = 2;
+    roundedRect(ctx, p.x - 18, p.y - 58, 36, 18, 9);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#31513a";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("E", p.x, p.y - 45);
+  }
+
+  ctx.fillStyle = "rgba(23,55,44,.82)";
+  roundedRect(ctx, p.x - 28, p.y + 32, 56, 16, 8);
+  ctx.fill();
+  ctx.fillStyle = "#fff9dc";
+  ctx.font = "bold 8px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("P", p.x, p.y - 37);
+  ctx.fillText("RANGER", p.x, p.y + 43);
 }
 
 function drawFlowers() {
@@ -363,7 +453,13 @@ function updatePlayer() {
   if (state.keys.ArrowRight || state.keys.d) dx++;
   if (state.keys.ArrowUp || state.keys.w) dy--;
   if (state.keys.ArrowDown || state.keys.s) dy++;
-  if (!dx && !dy) return;
+  if (!dx && !dy) {
+    p.moving = false;
+    return;
+  }
+
+  p.moving = true;
+  p.step += state.keys.Shift ? 0.12 : 0.2;
 
   const length = Math.hypot(dx, dy) || 1;
   const speed = state.keys.Shift ? 2.1 : 3.5;
