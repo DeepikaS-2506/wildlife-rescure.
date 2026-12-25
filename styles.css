@@ -141,6 +141,17 @@ body {
 }
 @keyframes scan { from { top: 0; } to { top: 100%; } }
 
+.safe-route {
+  margin-top: 10px;
+  padding: 9px 10px;
+  border: 1px solid #d7ddc7;
+  border-radius: 8px;
+  background: #eef2df;
+}
+.safe-route-title { display: flex; justify-content: space-between; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }
+.safe-route-title b { color: #648653; font-size: 9px; }
+.safe-route p { margin: 6px 0 0; color: #65785a; font-size: 10px; line-height: 1.35; }
+
 .inventory { margin-top: 13px; }
 .inventory-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
 .slot {

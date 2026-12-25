@@ -12,6 +12,10 @@ const state = {
   selectedItem: "scanner",
   paused: false,
   collisionToastAt: 0,
+  routeUpdatedAt: 0,
+  routeWarningAt: 0,
+  routePath: [],
+  routeAnimal: null,
   player: {
     x: 224,
     y: 584,
@@ -622,6 +626,7 @@ function render() {
   drawGate();
   drawLitter();
   animals.forEach(drawAnimal);
+  drawSafeRoute();
   drawPlayer();
 }
 
@@ -694,6 +699,106 @@ function isTerrainBlocked(x, y, radius = 18) {
   }
 
   return false;
+}
+
+function findSafeRoute() {
+  const nearest = nearestAnimal();
+  if (!nearest) {
+    state.routePath = [];
+    state.routeAnimal = null;
+    document.getElementById("routeStatus").textContent = "Complete";
+    document.getElementById("routeText").textContent = "All injured animals have been reached.";
+    return;
+  }
+
+  state.routeAnimal = nearest.a;
+  const gridSize = 32;
+  const cols = Math.floor(1280 / gridSize);
+  const rows = Math.floor(720 / gridSize);
+  const start = {
+    col: Math.max(0, Math.min(cols - 1, Math.round(state.player.x / gridSize))),
+    row: Math.max(0, Math.min(rows - 1, Math.round(state.player.y / gridSize))),
+  };
+  const target = {
+    col: Math.max(0, Math.min(cols - 1, Math.round(nearest.a.x / gridSize))),
+    row: Math.max(0, Math.min(rows - 1, Math.round(nearest.a.y / gridSize))),
+  };
+
+  function openCell(col, row) {
+    return col >= 0 && row >= 0 && col < cols && row < rows &&
+      !isTerrainBlocked(col * gridSize, row * gridSize, 14);
+  }
+
+  const queue = [start];
+  const visited = new Map([[`${start.col},${start.row}`, null]]);
+  const directions = [[1,0],[-1,0],[0,1],[0,-1]];
+  let end = null;
+
+  while (queue.length) {
+    const current = queue.shift();
+    if (Math.abs(current.col - target.col) + Math.abs(current.row - target.row) <= 1) {
+      end = current;
+      break;
+    }
+
+    directions.forEach(([dc, dr]) => {
+      const next = { col: current.col + dc, row: current.row + dr };
+      const key = `${next.col},${next.row}`;
+      if (!visited.has(key) && openCell(next.col, next.row)) {
+        visited.set(key, current);
+        queue.push(next);
+      }
+    });
+  }
+
+  if (!end) {
+    state.routePath = [];
+    document.getElementById("routeStatus").textContent = "Blocked";
+    document.getElementById("routeText").textContent = `Find a clear route to ${nearest.a.label}.`;
+    return;
+  }
+
+  const path = [];
+  let cursor = end;
+  while (cursor) {
+    path.unshift({ x: cursor.col * gridSize, y: cursor.row * gridSize });
+    cursor = visited.get(`${cursor.col},${cursor.row}`);
+  }
+  state.routePath = path;
+  document.getElementById("routeStatus").textContent = "Guiding";
+  document.getElementById("routeText").textContent =
+    `Follow the marked route to ${nearest.a.label}.`;
+}
+
+function drawSafeRoute() {
+  if (!state.routePath || state.routePath.length < 2) return;
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(109,183,92,.82)";
+  ctx.fillStyle = "rgba(109,183,92,.82)";
+  ctx.lineWidth = 5;
+  ctx.setLineDash([10, 8]);
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(state.routePath[0].x, state.routePath[0].y);
+  state.routePath.slice(1).forEach(point => ctx.lineTo(point.x, point.y));
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  const next = state.routePath[Math.min(4, state.routePath.length - 1)];
+  const previous = state.routePath[Math.min(3, state.routePath.length - 1)];
+  if (next && previous) {
+    const angle = Math.atan2(next.y - previous.y, next.x - previous.x);
+    ctx.translate(next.x, next.y);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(12, 0);
+    ctx.lineTo(-7, -8);
+    ctx.lineTo(-7, 8);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 function updatePlayer(deltaSeconds = 1 / 60) {
@@ -877,6 +982,10 @@ function gameLoop(timestamp) {
   const deltaSeconds = Math.min((timestamp - state.lastFrameTime) / 1000, 0.05);
   state.lastFrameTime = timestamp;
   updatePlayer(deltaSeconds);
+  if (timestamp - state.routeUpdatedAt > 600) {
+    state.routeUpdatedAt = timestamp;
+    findSafeRoute();
+  }
   render();
   requestAnimationFrame(gameLoop);
 }
