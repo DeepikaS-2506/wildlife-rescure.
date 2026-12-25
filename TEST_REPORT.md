@@ -171,3 +171,13 @@ The Wildlife Rescue 2D game is integrated and playable in either browser level, 
 - Verified the letter position is not terrain-blocked.
 - Verified the near-river tree position is not terrain-blocked.
 - Verified E collects the letter and updates the score.
+
+## Phase 32 - Cleared Letter Tree Zone Verification
+
+- Removed the near-river tree at x820, y620 from the forest tree list.
+- Removed the nearby bush rendering at x860, y520.
+- Removed all rock and waste collision checks inside the letter clear zone.
+- Added a 100-pixel clear zone around the letter position.
+- Verified letter, north, south, and east approach points are unobstructed.
+- Verified only the actual river remains blocked to the west.
+- Verified E collects the letter at x820, y620.

@@ -87,7 +87,7 @@ const trees = [
   [95,105,54],[210,92,45],[315,70,48],[430,95,52],[550,65,43],[650,112,50],
   [775,78,48],[890,105,55],[1010,75,44],[1160,115,52],[1210,220,44],
   [1180,340,48],[1090,420,42],[1200,565,55],[1060,655,48],[940,650,44],
-  [820,620,50],[690,680,44],[560,620,48],[400,650,52],[280,620,44],
+  [690,680,44],[560,620,48],[400,650,52],[280,620,44],
   [130,560,52],[72,420,48],[78,280,50],[180,360,42],[300,300,48],
 ];
 
@@ -850,7 +850,7 @@ function render() {
   drawStation();
   drawRocks();
   drawFallenLogs();
-  drawBush(260, 230, .9); drawBush(500, 270, .75); drawBush(860, 520, .9);
+  drawBush(260, 230, .9); drawBush(500, 270, .75);
   drawBush(1000, 610, .7); drawBush(380, 600, .7); drawBush(1100, 220, .8);
   drawFlowers();
   drawForestDecorations();
@@ -888,6 +888,10 @@ function isTerrainBlocked(x, y, radius = 18) {
   const bounds = riverBounds(y);
   if (x + radius > bounds.left && x - radius < bounds.right && !onSafeBridge(x, y)) {
     return true;
+  }
+
+  if (riverLetter && Math.hypot(x - riverLetter.x, y - riverLetter.y) < 100 + radius) {
+    return false;
   }
 
   if (rockObstacles.some(rock => Math.hypot(x - rock.x, y - rock.y) < rock.r + radius * .55)) {
