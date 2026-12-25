@@ -21,6 +21,11 @@ const state = {
   tutorialActive: true,
   tutorialComplete: false,
   tutorialMovedFromStart: false,
+  safeCheckpoints: [
+    { x: 300, y: 550, label: "Rescue Station" },
+    { x: 735, y: 390, label: "Safe Bridge" },
+    { x: 1050, y: 500, label: "East Meadow" },
+  ],
   player: {
     x: 300,
     y: 550,
@@ -39,7 +44,7 @@ const fallenLogs = [
 ];
 
 const rockObstacles = [
-  { x: 360, y: 530, r: 25 },
+  { x: 430, y: 595, r: 25 },
   { x: 250, y: 470, r: 18 },
   { x: 920, y: 545, r: 30 },
   { x: 990, y: 350, r: 20 },
@@ -146,6 +151,76 @@ function drawGround() {
   ctx.bezierCurveTo(1030, 510, 1080, 430, 1240, 390);
   ctx.stroke();
   ctx.setLineDash([]);
+}
+
+function drawSafePath() {
+  const points = [
+    { x: 300, y: 550 },
+    { x: 500, y: 520 },
+    { x: 735, y: 390 },
+    { x: 900, y: 430 },
+    { x: 1050, y: 500 },
+  ];
+
+  ctx.save();
+  ctx.strokeStyle = "#fff5b0";
+  ctx.shadowColor = "#fff3a0";
+  ctx.shadowBlur = 18;
+  ctx.lineWidth = 38;
+  ctx.strokeStyle = "#fff59a";
+  ctx.lineWidth = 28;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  points.slice(1).forEach(point => ctx.lineTo(point.x, point.y));
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(157,130,82,.55)";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([10, 12]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.save();
+  ctx.translate(735, 390);
+  ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = "#55724e";
+  ctx.beginPath();
+  ctx.moveTo(18, 0);
+  ctx.lineTo(-6, -12);
+  ctx.lineTo(-6, 12);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  const pulse = 18 + Math.sin(performance.now() / 240) * 4;
+  ctx.fillStyle = "rgba(247,247,225,.95)";
+  ctx.strokeStyle = "#55724e";
+  ctx.lineWidth = 2;
+  ctx.font = "bold 8px sans-serif";
+  ctx.textAlign = "center";
+  state.safeCheckpoints.forEach((checkpoint, index) => {
+    ctx.beginPath();
+    ctx.arc(checkpoint.x, checkpoint.y, pulse, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(255,244,154,.88)";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(checkpoint.x, checkpoint.y, 18, 0, Math.PI * 2);
+    ctx.strokeStyle = "#55724e";
+    ctx.lineWidth = 3;
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#31513a";
+    ctx.font = "bold 9px sans-serif";
+    ctx.fillText(String(index + 1), checkpoint.x, checkpoint.y + 3);
+    ctx.fillStyle = "#31513a";
+    ctx.fillText(checkpoint.label, checkpoint.x, checkpoint.y + 28);
+    ctx.fillStyle = "rgba(247,247,225,.95)";
+    ctx.fillStyle = "rgba(247,247,225,.95)";
+  });
+  ctx.restore();
 }
 
 function drawRiver() {
@@ -410,7 +485,6 @@ function drawStation() {
 }
 
 function drawAnimal(animal) {
-  if (animal.rescued) return;
   ctx.save();
   ctx.translate(animal.x, animal.y);
   ellipse(ctx, 0, 17, 18, 7, "rgba(48,70,42,.18)");
@@ -508,6 +582,27 @@ function drawAnimal(animal) {
     ctx.stroke();
   }
   ctx.restore();
+
+  if (animal.rescued) {
+    ctx.save();
+    ctx.translate(animal.x, animal.y - 40);
+    ctx.fillStyle = "#c65f54";
+    ctx.strokeStyle = "#fff4ca";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 11);
+    ctx.bezierCurveTo(-18, 0, -12, -16, 0, -7);
+    ctx.bezierCurveTo(12, -16, 18, 0, 0, 11);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#fff3c9";
+    ctx.font = "bold 8px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("RESCUED", 0, 26);
+    ctx.restore();
+    return;
+  }
 
   const pulse = 2 + Math.sin(performance.now() / 220) * 2;
   ctx.beginPath();
@@ -718,6 +813,7 @@ function drawForestDecorations() {
 function render() {
   ctx.clearRect(0, 0, 1280, 720);
   drawGround();
+  drawSafePath();
   drawRiver();
   drawForestBridge();
   drawDangerZones();
@@ -1026,23 +1122,12 @@ function interact() {
   if (state.paused) return;
   const p = state.player;
 
-  const kit = firstAidKits.find(item =>
-    !item.collected &&
-    Math.hypot(p.x - item.x, p.y - item.y) < 46
-  );
-  if (kit) {
-    kit.collected = true;
-    state.collectedKits.push(kit.animalType);
-    state.score += 25;
-    updateHud();
-    showToast(`${kit.label} collected`);
-    setScanner(`${kit.label} ready`, "Kit collected");
-    return;
-  }
-
   const nearest = nearestAnimal();
   if (nearest && nearest.d < nearest.a.rescueRange) {
     if (state.selectedItem === "scanner") {
+      if (nearest.a.scanned) {
+        // An already-scanned animal is ready for the automatic E rescue.
+      } else {
       nearest.a.scanned = true;
       showToast(`Scan target: ${nearest.a.label} — ${nearest.a.injury}`);
       setScanner(`${nearest.a.label}\n${nearest.a.injury}`, "Target found");
@@ -1050,42 +1135,29 @@ function interact() {
         state.tutorialStage = "kit";
         showTutorial(
           "Starter 3 / 4",
-          "Choose the Rescue Crate",
-          "Press 2 or select the crate, then approach the cottontail again.",
+          "Supply Automatic Medicine",
+          "Press E again near the cottontail. The matching kit will be supplied automatically.",
           "Got it"
         );
       }
-      return;
+        return;
+      }
     }
     if (!nearest.a.scanned) {
-      showToast("Scan the animal first");
-      setScanner("Scanner needed before rescue", "Scan target");
+      nearest.a.scanned = true;
+      showToast(`Scan target: ${nearest.a.label} — ${nearest.a.injury}`);
+      setScanner(`${nearest.a.label}\n${nearest.a.injury}`, "Target found");
       selectItem("scanner");
       return;
     }
-    const correct = (nearest.a.type === "bird" && state.selectedItem === "box") ||
-      (nearest.a.type === "fox" && state.selectedItem === "crate") ||
-      (nearest.a.type === "deer" && state.selectedItem === "crate") ||
-      (nearest.a.type === "rabbit" && state.selectedItem === "crate") ||
-      (nearest.a.type === "turtle" && state.selectedItem === "crate");
-    if (!correct) {
-      showToast("That rescue kit is not the right match");
-      setScanner("Species match required", "Check kit");
-      return;
-    }
-    if (!state.collectedKits.includes(nearest.a.type)) {
-      showToast(`Collect the ${nearest.a.type} first-aid kit nearby`);
-      setScanner("First-aid kit required", "Kit missing");
-      return;
-    }
-    if (!nearest.a.kitGiven) {
-      nearest.a.kitGiven = true;
-      state.score += 25;
-      updateHud();
-      showToast(`First-aid kit given to ${nearest.a.label}`);
-      setScanner("Press E again to rescue", "Care applied");
-      return;
-    }
+
+    const automaticItem = nearest.a.type === "bird" ? "box" : "crate";
+    state.selectedItem = automaticItem;
+    selectItem(automaticItem);
+
+    nearest.a.kitGiven = true;
+    state.collectedKits.push(nearest.a.type);
+    state.score += 25;
     nearest.a.rescued = true;
     state.rescued++;
     state.score += 100;
@@ -1093,7 +1165,7 @@ function interact() {
     showToast(`${nearest.a.label} safely rescued`);
     setScanner("Rescue confirmed", "Animal safe");
     showRescueConfirmation(nearest.a);
-    if (state.tutorialActive && state.tutorialStage === "rescue" && nearest.a.starter) {
+    if (state.tutorialActive && (state.tutorialStage === "kit" || state.tutorialStage === "rescue") && nearest.a.starter) {
       state.tutorialStage = "complete";
       state.tutorialComplete = true;
       showTutorial(

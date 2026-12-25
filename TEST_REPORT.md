@@ -108,3 +108,21 @@ The Wildlife Rescue 2D game is integrated and playable in either browser level, 
 - The wooden bridge is the only permitted river crossing corridor.
 - Testing confirmed the ranger can cross from x710 to x766 on the bridge route.
 - Testing confirmed an off-bridge river position remains blocked.
+
+## Phase 25 - Connected Safe Path Verification
+
+- Added a continuous safe trail between Rescue Station, the Safe Bridge, and East Meadow.
+- Added visible numbered checkpoint markers along the safe route.
+- Verified Rescue Station checkpoint is not blocked.
+- Verified the Safe Bridge checkpoint is not blocked.
+- Verified East Meadow checkpoint is not blocked.
+- Verified moving from the station along the safe trail is unobstructed.
+- Verified an off-path river coordinate remains blocked.
+
+## Phase 26 - Automatic E Rescue Verification
+
+- First E near an injured animal scans it and displays target information.
+- Second E automatically supplies the matching medicine/kit and completes the rescue.
+- The rescued animal remains at its original position.
+- A heart symbol and "RESCUED" label appear over the rescued animal.
+- The visible safe path turns from west-to-east at the river bridge.
