@@ -22,10 +22,10 @@ const state = {
 };
 
 const animals = [
-  { x: 420, y: 240, type: "fox", label: "Red fox kit", icon: "F", rescueRange: 42, rescued: false },
-  { x: 825, y: 175, type: "bird", label: "Injured sparrow", icon: "B", rescueRange: 42, rescued: false },
-  { x: 1050, y: 500, type: "turtle", label: "Eastern box turtle", icon: "T", rescueRange: 42, rescued: false },
-  { x: 690, y: 595, type: "rabbit", label: "Cottontail", icon: "R", rescueRange: 42, rescued: false },
+  { x: 420, y: 240, type: "deer", label: "Injured fawn", icon: "D", rescueRange: 48, rescued: false, injury: "Bent foreleg" },
+  { x: 825, y: 175, type: "bird", label: "Injured sparrow", icon: "B", rescueRange: 42, rescued: false, injury: "Wing injury" },
+  { x: 1050, y: 500, type: "fox", label: "Red fox kit", icon: "F", rescueRange: 42, rescued: false, injury: "Litter snag" },
+  { x: 690, y: 595, type: "rabbit", label: "Cottontail", icon: "R", rescueRange: 42, rescued: false, injury: "Small paw wound" },
 ];
 
 const litter = [
@@ -266,29 +266,127 @@ function drawAnimal(animal) {
   ctx.save();
   ctx.translate(animal.x, animal.y);
   ellipse(ctx, 0, 17, 18, 7, "rgba(48,70,42,.18)");
-  if (animal.type === "bird") {
-    ellipse(ctx, 0, 3, 12, 9, "#6a6e58");
-    ellipse(ctx, 8, -2, 8, 6, "#9a9a72");
-    ctx.beginPath(); ctx.moveTo(16,0); ctx.lineTo(24,4); ctx.lineTo(16,7); ctx.fillStyle="#d49a53"; ctx.fill();
-  } else if (animal.type === "turtle") {
-    ellipse(ctx, 0, 2, 16, 11, "#65764d");
-    ellipse(ctx, 0, -2, 11, 8, "#879a5f");
-    ellipse(ctx, 16, 5, 5, 4, "#7a8d58");
-  } else {
-    ellipse(ctx, 0, 3, 15, 10, animal.type === "fox" ? "#b87543" : "#9a8a63");
-    ellipse(ctx, -13, -5, 5, 8, animal.type === "fox" ? "#8f4d34" : "#7d7155");
-    ellipse(ctx, 13, -5, 5, 8, animal.type === "fox" ? "#8f4d34" : "#7d7155");
+
+  if (animal.type === "deer") {
+    ctx.fillStyle = "#ad7a4e";
+    ctx.beginPath();
+    ctx.ellipse(-2, 4, 21, 12, -.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(19, -10, 8, 5, -.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#c99562";
+    ctx.beginPath();
+    ctx.ellipse(23, -17, 7, 10, -.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#725137";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-15, 12); ctx.lineTo(-17, 24);
+    ctx.moveTo(-5, 13); ctx.lineTo(-7, 24);
+    ctx.moveTo(10, 12); ctx.lineTo(16, 23);
+    ctx.moveTo(19, 7); ctx.lineTo(20, 18);
+    ctx.stroke();
+    ctx.strokeStyle = "#7e5a3d";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(20,-25); ctx.quadraticCurveTo(16,-34,18,-40);
+    ctx.moveTo(25,-24); ctx.quadraticCurveTo(30,-34,28,-38);
+    ctx.stroke();
+    ctx.fillStyle = "#eadcc0";
+    ellipse(ctx, 26, -16, 3, 2, "#eadcc0");
+    ctx.fillStyle = "#f4e9c9";
+    ctx.beginPath(); ctx.arc(26,-20,3,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#eee0c1";
+    ctx.beginPath(); ctx.moveTo(17,-22); ctx.lineTo(13,-29); ctx.lineTo(20,-25); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(27,-23); ctx.lineTo(31,-29); ctx.lineTo(29,-20); ctx.closePath(); ctx.fill();
+    ellipse(ctx, -6, 22, 5, 3, "#eee9d2");
+  } else if (animal.type === "rabbit") {
+    ctx.fillStyle = "#9d8d68";
+    ellipse(ctx, -3, 6, 18, 12, "#9d8d68");
+    ellipse(ctx, 12, -4, 9, 8, "#b4a47c");
+    ctx.beginPath(); ctx.ellipse(10,-20,4,12,-.12,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(17,-18,4,11,.12,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#d7a7a0";
+    ellipse(ctx, 11,-21,1.5,7,"#d7a7a0");
+    ellipse(ctx, 18,-19,1.5,6,"#d7a7a0");
+    ellipse(ctx, -18, 4, 8, 6, "#ddd4b2");
+    ctx.fillStyle = "#6f6047";
+    ellipse(ctx, 16,-5,1.2,1.2,"#6f6047");
+    ctx.fillStyle = "#eadfd1";
+    ellipse(ctx, 21,-3,2,1.5,"#eadfd1");
+    ellipse(ctx, 8, 17, 5, 3, "#eee8d6");
+  } else if (animal.type === "bird") {
+    ctx.fillStyle = "#72785d";
+    ellipse(ctx, 0, 3, 15, 10, "#72785d");
+    ctx.fillStyle = "#a0a17a";
+    ellipse(ctx, -5, 0, 10, 7, "#a0a17a");
+    ctx.fillStyle = "#777c5f";
+    ellipse(ctx, 10, -5, 9, 8, "#777c5f");
+    ctx.fillStyle = "#d6a458";
+    ctx.beginPath(); ctx.moveTo(17,-5); ctx.lineTo(25,-2); ctx.lineTo(17,1); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#5d604b";
+    ellipse(ctx, 12,-7,1.2,1.2,"#5d604b");
+    ctx.strokeStyle = "#b8b38d";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-2,8); ctx.lineTo(-8,17);
+    ctx.moveTo(5,8); ctx.lineTo(10,16);
+    ctx.stroke();
+    ctx.strokeStyle = "#d4bc83";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-2,-5); ctx.quadraticCurveTo(-16,-17,-10,-28);
+    ctx.stroke();
+  } else if (animal.type === "fox") {
+    ctx.fillStyle = "#b66e43";
+    ellipse(ctx, -3, 5, 19, 11, "#b66e43");
+    ctx.fillStyle = "#cd7a48";
+    ellipse(ctx, 14,-7,10,9,"#cd7a48");
+    ctx.beginPath(); ctx.moveTo(7,-13); ctx.lineTo(5,-25); ctx.lineTo(13,-16); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(17,-15); ctx.lineTo(22,-24); ctx.lineTo(21,-10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#6b3d2d";
+    ellipse(ctx, 23,-7,2,2,"#6b3d2d");
+    ctx.fillStyle = "#eee2bd";
+    ellipse(ctx, 20,-2,5,3,"#eee2bd");
+    ellipse(ctx, -18,6,10,7,"#b66e43");
+    ctx.fillStyle = "#edc9a2";
+    ellipse(ctx, 15,-1,3,2,"#edc9a2");
+    ctx.strokeStyle = "#7c4b35";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-15,13); ctx.lineTo(-16,23);
+    ctx.moveTo(10,13); ctx.lineTo(12,22);
+    ctx.stroke();
   }
-  ctx.fillStyle = "#17372b";
-  ellipse(ctx, 5, -3, 1.5, 1.5, "#17372b");
   ctx.restore();
 
   const pulse = 2 + Math.sin(performance.now() / 220) * 2;
   ctx.beginPath();
-  ctx.arc(animal.x, animal.y - 8, 26 + pulse, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(244,240,190,.9)";
+  ctx.arc(animal.x, animal.y - 12, 29 + pulse, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(239,183,82,.95)";
   ctx.lineWidth = 2;
   ctx.stroke();
+
+  ctx.fillStyle = "#c96b4a";
+  ctx.strokeStyle = "#fff2ce";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(animal.x - 22, animal.y - 29, 11, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#fff8df";
+  ctx.font = "bold 15px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("!", animal.x - 22, animal.y - 30);
+
+  ctx.fillStyle = "rgba(23,55,44,.88)";
+  roundedRect(ctx, animal.x - 48, animal.y + 30, 96, 20, 10);
+  ctx.fill();
+  ctx.fillStyle = "#fff8dc";
+  ctx.font = "bold 9px sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.fillText(animal.injury, animal.x, animal.y + 40);
 }
 
 function drawLitter() {
@@ -506,12 +604,13 @@ function interact() {
   const nearest = nearestAnimal();
   if (nearest && nearest.d < nearest.a.rescueRange) {
     if (state.selectedItem === "scanner") {
-      showToast(`Scan target: ${nearest.a.label}`);
-      setScanner(`${nearest.a.label}\nUse a rescue kit`, "Target found");
+      showToast(`Scan target: ${nearest.a.label} — ${nearest.a.injury}`);
+      setScanner(`${nearest.a.label}\n${nearest.a.injury}`, "Target found");
       return;
     }
     const correct = (nearest.a.type === "bird" && state.selectedItem === "box") ||
       (nearest.a.type === "fox" && state.selectedItem === "crate") ||
+      (nearest.a.type === "deer" && state.selectedItem === "crate") ||
       (nearest.a.type === "rabbit" && state.selectedItem === "crate") ||
       (nearest.a.type === "turtle" && state.selectedItem === "crate");
     if (!correct) {
