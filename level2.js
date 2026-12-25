@@ -673,6 +673,7 @@ window.addEventListener("keyup", event => {
 window.addEventListener("blur", () => { state.keys = {}; state.player.moving = false; });
 
 document.getElementById("resetLevel").addEventListener("click", () => window.location.reload());
+document.getElementById("restartLevelHeaderButton").addEventListener("click", () => window.location.reload());
 document.getElementById("returnForest").addEventListener("click", () => { window.location.href = "index.html"; });
 document.getElementById("continueMission").addEventListener("click", () => {
   document.getElementById("switchComplete").hidden = true;

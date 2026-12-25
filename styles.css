@@ -325,6 +325,21 @@ body {
 .rescue-confirmation h2 { margin: 2px 0 2px; font-family: Georgia, serif; font-size: 16px; }
 .rescue-confirmation p { margin: 0; color: #627357; font-size: 10px; }
 
+.restart-button {
+  position: absolute;
+  right: 56px;
+  top: 12px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 18px;
+  background: rgba(247,247,225,.92);
+  color: #55714d;
+  font: 700 10px "Trebuchet MS", sans-serif;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(38,71,46,.16);
+}
+
 .pause-button {
   position: absolute; right: 12px; top: 12px;
   width: 36px; height: 36px;

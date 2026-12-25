@@ -1099,6 +1099,9 @@ document.getElementById("pauseButton").addEventListener("click", togglePause);
 document.getElementById("restartLevelButton").addEventListener("click", () => {
   window.location.reload();
 });
+document.getElementById("restartHeaderButton").addEventListener("click", () => {
+  window.location.reload();
+});
 document.getElementById("levelTwoButton").addEventListener("click", () => {
   window.location.href = "level2.html";
 });
