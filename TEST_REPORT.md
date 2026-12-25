@@ -30,4 +30,41 @@
 
 ## Status
 
-Both levels loaded without a blocking browser error during the smoke tests. Movement, rescues, switches, resources, HUD updates, and restart behavior are functional.
+Both levels loaded without a blocking browser error during the smoke tests. Movement, rescues, switches, resources, HUD updates, outcomes, and restart behavior are functional.
+
+# Phase 20 - Final Integration Report
+
+## Integrated Features
+
+- Level 1 Forest Stream HTML5 Canvas gameplay
+- Level 2 Coastal Wetlands HTML5 Canvas gameplay
+- Shared visual style and responsive layout
+- Player movement and collision systems
+- Animal rescue interactions
+- Environmental switch and gate mechanics
+- Limited resources and supply refill station
+- Tide hazard and heart damage
+- Live score, timer, elapsed time, mission progress, and resources
+- Victory and Game Over states
+- Replay controls and return navigation
+
+## Browser Checks
+
+- Level 1 loads through [index.html](index.html).
+- Level 2 loads through [level2.html](level2.html).
+- Level 1 can proceed to Level 2 after the level-completion flow.
+- Level 2 can return to Forest Stream.
+- Shared CSS loads in both levels.
+- JavaScript initializes both canvases and updates the HUD.
+
+## Final Status
+
+The Wildlife Rescue 2D game is integrated and playable in either browser level, with restart and testing controls included.
+
+## Phase 20 Browser Verification
+
+- Forest Stream loaded at `index.html` with the 8-minute timer and Canvas scene.
+- Coastal Wetlands loaded at `level2.html` with the 10-minute timer and switch HUD.
+- Level navigation links and shared CSS/JavaScript assets are connected.
+- Restart controls reset active Level 1 and Level 2 state.
+- Victory and Game Over panels were tested for the outcome paths.
