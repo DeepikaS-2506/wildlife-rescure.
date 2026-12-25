@@ -309,8 +309,15 @@ function drawPlayer() {
   }
   ctx.restore();
 
-  const nearest = nearestSwitch();
-  if (nearest && nearest.distance < 65) {
+  const nearestAnimal = state.animals
+    .filter(animal => !animal.rescued)
+    .map(animal => ({ animal, distance: Math.hypot(p.x - animal.x, p.y - animal.y) }))
+    .sort((a, b) => a.distance - b.distance)[0];
+  const nearestSwitchTarget = nearestSwitch();
+  const nearSupply = Math.hypot(p.x - 170, p.y - 590) < 72;
+  const promptAnimal = nearestAnimal && nearestAnimal.distance < 58;
+  const promptSwitch = nearestSwitchTarget && nearestSwitchTarget.distance < 65;
+  if (promptAnimal || promptSwitch || nearSupply) {
     ctx.fillStyle = "#fff3c9";
     ctx.strokeStyle = "#55724e";
     ctx.lineWidth = 2;
@@ -319,7 +326,7 @@ function drawPlayer() {
     ctx.fillStyle = "#31513a";
     ctx.font = "bold 11px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("E", p.x, p.y - 45);
+    ctx.fillText(promptAnimal ? "E" : "Enter", p.x, p.y - 45);
   }
 }
 
@@ -342,7 +349,7 @@ function chooseAdvancedTarget() {
 
   const inactive = state.switches.find(s => !s.active);
   if (inactive) {
-    return { kind: "switch", x: inactive.x, y: inactive.y, label: inactive.label, action: `Activate Switch ${inactive.id} with E.` };
+    return { kind: "switch", x: inactive.x, y: inactive.y, label: inactive.label, action: `Activate Switch ${inactive.id} with Enter.` };
   }
 
   if (!state.gateOpen && state.resources.repair > 0) {
@@ -521,7 +528,7 @@ function showToast(message) {
   showToast.timer = setTimeout(() => toast.classList.remove("show"), 1800);
 }
 
-function activateSwitches() {
+function rescueNearestAnimal() {
   const animal = state.animals
     .filter(a => !a.rescued)
     .map(a => ({ animal: a, distance: Math.hypot(state.player.x - a.x, state.player.y - a.y) }))
@@ -540,7 +547,10 @@ function activateSwitches() {
     checkLevelOutcome();
     return;
   }
+  showToast("Move close to an injured animal");
+}
 
+function activateSwitches() {
   if (Math.hypot(state.player.x - 170, state.player.y - 590) < 72 &&
       state.resources.power < state.resources.powerMax &&
       state.resources.refills > 0) {
@@ -673,15 +683,25 @@ function updateObjectives() {
 
 window.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
-  state.keys[event.key] = true;
-  state.keys[key] = true;
-  if (["arrowup","arrowdown","arrowleft","arrowright"," ","shift"].includes(key)) event.preventDefault();
-  if (key === "e") activateSwitches();
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key)) {
+    state.keys[event.key] = true;
+    event.preventDefault();
+  }
+  if (key === "w" || key === "a" || key === "s" || key === "d" || key === "shift") {
+    state.keys[key] = true;
+  }
+  if (key === "e" && !event.repeat) rescueNearestAnimal();
+  if (key === "enter" && !event.repeat) activateSwitches();
   if (key === "escape") state.paused = !state.paused;
 });
 window.addEventListener("keyup", event => {
-  state.keys[event.key] = false;
-  state.keys[event.key.toLowerCase()] = false;
+  const key = event.key.toLowerCase();
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key)) {
+    state.keys[event.key] = false;
+  }
+  if (key === "w" || key === "a" || key === "s" || key === "d" || key === "shift") {
+    state.keys[key] = false;
+  }
 });
 window.addEventListener("blur", () => { state.keys = {}; state.player.moving = false; });
 

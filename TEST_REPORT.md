@@ -77,3 +77,15 @@ The Wildlife Rescue 2D game is integrated and playable in either browser level, 
 - Down movement uses the forward-facing pose.
 - Releasing movement keys preserves the most recent facing direction.
 - Level 2 uses the same explicit direction state and horizontal face correction.
+
+## Phase 22 - Movement and Rescue Control Verification
+
+- Arrow Right moves the ranger right and sets right-facing direction.
+- Arrow Left moves the ranger left and sets left-facing direction.
+- Arrow Up moves the ranger up and sets up-facing direction.
+- Arrow Down moves the ranger down and sets down-facing direction.
+- The Level 1 spawn point is outside environmental collision.
+- E does not change the player position.
+- Level 1 E performs scanner/rescue interaction.
+- Level 2 E rescues injured shoreline animals only.
+- Level 2 Enter activates switches and uses the supply station.

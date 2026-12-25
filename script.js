@@ -21,8 +21,8 @@ const state = {
   tutorialComplete: false,
   tutorialMovedFromStart: false,
   player: {
-    x: 290,
-    y: 584,
+    x: 300,
+    y: 550,
     r: 18,
     facing: "right",
     moving: false,
@@ -845,7 +845,7 @@ function updatePlayer(deltaSeconds = 1 / 60) {
   else p.facing = dy < 0 ? "up" : "down";
 
   if (state.tutorialActive && state.tutorialStage === "move") {
-    const distanceMoved = Math.hypot(p.x - 290, p.y - 584);
+    const distanceMoved = Math.hypot(p.x - 300, p.y - 550);
     if (distanceMoved > 45) {
       state.tutorialMovedFromStart = true;
       state.tutorialStage = "scan";
@@ -1055,10 +1055,14 @@ function selectItem(item) {
 
 window.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
-  state.keys[event.key] = true;
-  state.keys[key] = true;
-  if (["arrowup","arrowdown","arrowleft","arrowright"," ","shift"].includes(key)) event.preventDefault();
-  if (key === "e") interact();
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key)) {
+    state.keys[event.key] = true;
+    event.preventDefault();
+  }
+  if (key === "w" || key === "a" || key === "s" || key === "d" || key === "shift") {
+    state.keys[key] = true;
+  }
+  if (key === "e" && !event.repeat) interact();
   if (key === "1") selectItem("scanner");
   if (key === "2") selectItem("crate");
   if (key === "3") selectItem("box");
@@ -1067,8 +1071,13 @@ window.addEventListener("keydown", event => {
 });
 
 window.addEventListener("keyup", event => {
-  state.keys[event.key] = false;
-  state.keys[event.key.toLowerCase()] = false;
+  const key = event.key.toLowerCase();
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key)) {
+    state.keys[event.key] = false;
+  }
+  if (key === "w" || key === "a" || key === "s" || key === "d" || key === "shift") {
+    state.keys[key] = false;
+  }
 });
 
 window.addEventListener("blur", () => {
