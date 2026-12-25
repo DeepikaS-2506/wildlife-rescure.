@@ -21,6 +21,9 @@ const state = {
   },
   player: { x: 170, y: 590, r: 18, facing: "right", moving: false, step: 0 },
   gateOpen: false,
+  routePath: [],
+  routeTarget: null,
+  routeUpdatedAt: 0,
   lastFrameTime: null,
   switches: [
     { id: "A", x: 335, y: 520, active: false, label: "Tide Switch" },
@@ -309,6 +312,109 @@ function nearestSwitch() {
   return nearest;
 }
 
+function chooseAdvancedTarget() {
+  if (state.resources.power === 0) {
+    if (state.resources.refills > 0) {
+      return { kind: "supply", x: 170, y: 590, label: "Supply station", action: "Refill the power cells." };
+    }
+    return { kind: "blocked", x: state.player.x, y: state.player.y, label: "No power left", action: "Reset or finish remaining rescues." };
+  }
+
+  const inactive = state.switches.find(s => !s.active);
+  if (inactive) {
+    return { kind: "switch", x: inactive.x, y: inactive.y, label: inactive.label, action: `Activate Switch ${inactive.id} with E.` };
+  }
+
+  if (!state.gateOpen && state.resources.repair > 0) {
+    return { kind: "gate", x: 1155, y: 380, label: "Inner gate", action: "Prepare the repair kit and open the gate." };
+  }
+
+  const animal = state.animals
+    .filter(a => !a.rescued)
+    .map(a => ({ a, distance: Math.hypot(state.player.x - a.x, state.player.y - a.y) }))
+    .sort((x, y) => x.distance - y.distance)[0];
+  if (animal) {
+    return { kind: "animal", x: animal.a.x, y: animal.a.y, label: animal.a.label, action: `Reach ${animal.a.label} and press E to rescue it.` };
+  }
+
+  return { kind: "complete", x: state.player.x, y: state.player.y, label: "Mission complete", action: "All planned rescue objectives are complete." };
+}
+
+function findLevelTwoRoute(target) {
+  const gridSize = 40;
+  const cols = Math.floor(1280 / gridSize);
+  const rows = Math.floor(720 / gridSize);
+  const start = {
+    col: Math.max(0, Math.min(cols - 1, Math.round(state.player.x / gridSize))),
+    row: Math.max(0, Math.min(rows - 1, Math.round(state.player.y / gridSize))),
+  };
+  const end = {
+    col: Math.max(0, Math.min(cols - 1, Math.round(target.x / gridSize))),
+    row: Math.max(0, Math.min(rows - 1, Math.round(target.y / gridSize))),
+  };
+
+  const queue = [start];
+  const visited = new Map([[`${start.col},${start.row}`, null]]);
+  const directions = [[1,0],[-1,0],[0,1],[0,-1]];
+  let found = null;
+
+  while (queue.length) {
+    const current = queue.shift();
+    if (Math.abs(current.col - end.col) + Math.abs(current.row - end.row) <= 1) {
+      found = current;
+      break;
+    }
+    directions.forEach(([dc, dr]) => {
+      const next = { col: current.col + dc, row: current.row + dr };
+      const key = `${next.col},${next.row}`;
+      if (!visited.has(key) && !isBlocked(next.col * gridSize, next.row * gridSize)) {
+        visited.set(key, current);
+        queue.push(next);
+      }
+    });
+  }
+
+  if (!found) return [];
+  const path = [];
+  let cursor = found;
+  while (cursor) {
+    path.unshift({ x: cursor.col * gridSize, y: cursor.row * gridSize });
+    cursor = visited.get(`${cursor.col},${cursor.row}`);
+  }
+  return path;
+}
+
+function updateAdvancedRoute(timestamp) {
+  if (timestamp - state.routeUpdatedAt < 500) return;
+  state.routeUpdatedAt = timestamp;
+  const target = chooseAdvancedTarget();
+  state.routeTarget = target;
+  state.routePath = findLevelTwoRoute(target);
+  document.getElementById("nextActionStatus").textContent =
+    target.kind === "blocked" ? "Blocked" : "Plan route";
+  document.getElementById("nextActionText").textContent =
+    `${target.action}${state.tideActive ? " Avoid the active tide zone." : ""}`;
+}
+
+function drawRoute() {
+  if (state.routePath.length < 2) return;
+  ctx.save();
+  ctx.strokeStyle = "rgba(92,169,139,.85)";
+  ctx.fillStyle = "rgba(92,169,139,.85)";
+  ctx.lineWidth = 5;
+  ctx.setLineDash([10, 8]);
+  ctx.beginPath();
+  ctx.moveTo(state.routePath[0].x, state.routePath[0].y);
+  state.routePath.slice(1).forEach(point => ctx.lineTo(point.x, point.y));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  const point = state.routePath[Math.min(4, state.routePath.length - 1)];
+  ctx.beginPath();
+  ctx.arc(point.x, point.y, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function isBlocked(x, y) {
   if (x < 35 || x > 1245 || y < 35 || y > 685) return true;
   const mangroves = [
@@ -382,6 +488,7 @@ function render() {
   drawSupplyStation();
   drawDangerAndAnimals();
   drawSwitches();
+  drawRoute();
   drawPlayer();
 }
 
@@ -531,6 +638,7 @@ function gameLoop(timestamp) {
   const deltaSeconds = Math.min((timestamp - state.lastFrameTime) / 1000, 0.05);
   state.lastFrameTime = timestamp;
   updatePlayer(deltaSeconds);
+  updateAdvancedRoute(timestamp);
   render();
   requestAnimationFrame(gameLoop);
 }
