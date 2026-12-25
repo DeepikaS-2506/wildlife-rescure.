@@ -74,6 +74,18 @@
             <span><i class="crossing"></i>River crossing</span>
             <span><i class="danger"></i>Danger</span>
           </div>
+          <div class="tutorial-card" id="tutorialCard" role="dialog" aria-label="Starter rescue tutorial">
+            <span class="tutorial-step" id="tutorialStep">Starter 1 / 4</span>
+            <h2 id="tutorialTitle">Welcome, Ranger</h2>
+            <p id="tutorialText">Use WASD or the arrow keys to move toward the highlighted cottontail.</p>
+            <button type="button" id="tutorialButton">Start training</button>
+          </div>
+          <div class="level-result" id="levelResult" role="dialog" aria-label="Level result" hidden>
+            <span>Forest Stream Complete</span>
+            <h2 id="levelResultTitle">Level rescued!</h2>
+            <p id="levelResultText"></p>
+            <button type="button" id="restartLevelButton">Play Level Again</button>
+          </div>
           <div class="toast" id="toast" role="status" aria-live="polite"></div>
           <button class="pause-button" id="pauseButton" type="button" aria-label="Pause game">Ⅱ</button>
         </div>

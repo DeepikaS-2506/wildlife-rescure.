@@ -16,8 +16,12 @@ const state = {
   routeWarningAt: 0,
   routePath: [],
   routeAnimal: null,
+  tutorialStage: "move",
+  tutorialActive: true,
+  tutorialComplete: false,
+  tutorialMovedFromStart: false,
   player: {
-    x: 224,
+    x: 290,
     y: 584,
     r: 18,
     facing: "right",
@@ -26,6 +30,7 @@ const state = {
   },
   lastFrameTime: null,
 };
+window.wildlifeRescueState = state;
 
 const steppingStones = [
   { x: 640, y: 315, rx: 28, ry: 18 },
@@ -62,7 +67,7 @@ const animals = [
   { x: 420, y: 240, type: "deer", label: "Injured fawn", icon: "D", rescueRange: 48, rescued: false, injury: "Bent foreleg" },
   { x: 825, y: 175, type: "bird", label: "Injured sparrow", icon: "B", rescueRange: 42, rescued: false, injury: "Wing injury" },
   { x: 1050, y: 500, type: "fox", label: "Red fox kit", icon: "F", rescueRange: 42, rescued: false, injury: "Litter snag" },
-  { x: 690, y: 595, type: "rabbit", label: "Cottontail", icon: "R", rescueRange: 42, rescued: false, injury: "Small paw wound" },
+  { x: 330, y: 580, type: "rabbit", label: "Cottontail", icon: "R", rescueRange: 48, rescued: false, injury: "Small paw wound", starter: true },
 ];
 
 const litter = [
@@ -685,10 +690,6 @@ function isTerrainBlocked(x, y, radius = 18) {
     return true;
   }
 
-  if (x + radius > 100 && x - radius < 215 && y + radius > 480 && y - radius < 592) {
-    return true;
-  }
-
   if (x + radius > 975 && x - radius < 1095 && y + radius > 55 && y - radius < 129) {
     return true;
   }
@@ -837,6 +838,20 @@ function updatePlayer(deltaSeconds = 1 / 60) {
   if (Math.abs(dx) > Math.abs(dy)) p.facing = dx < 0 ? "left" : "right";
   else p.facing = dy < 0 ? "up" : "down";
 
+  if (state.tutorialActive && state.tutorialStage === "move") {
+    const distanceMoved = Math.hypot(p.x - 290, p.y - 584);
+    if (distanceMoved > 45) {
+      state.tutorialMovedFromStart = true;
+      state.tutorialStage = "scan";
+      showTutorial(
+        "Starter 2 / 4",
+        "Scan the Cottontail",
+        "Move close to the highlighted rabbit, then press E with the scanner selected.",
+        "Continue"
+      );
+    }
+  }
+
   let area = "Forest Entrance";
   if (p.x > 880 && p.y < 230) area = "Picnic Clearing";
   else if (p.x > 585 && p.x < 790) area = "Stream Crossing";
@@ -846,6 +861,16 @@ function updatePlayer(deltaSeconds = 1 / 60) {
 }
 
 function nearestAnimal() {
+  if (state.tutorialActive && !state.tutorialComplete) {
+    const starter = animals.find(animal => animal.starter && !animal.rescued);
+    if (starter) {
+      return {
+        a: starter,
+        d: Math.hypot(state.player.x - starter.x, state.player.y - starter.y),
+      };
+    }
+  }
+
   return animals
     .filter(a => !a.rescued)
     .map(a => ({ a, d: Math.hypot(state.player.x - a.x, state.player.y - a.y) }))
@@ -865,6 +890,19 @@ function setScanner(text, status = "Ready") {
   document.getElementById("scannerStatus").textContent = status;
 }
 
+function showTutorial(step, title, text, buttonText) {
+  const card = document.getElementById("tutorialCard");
+  document.getElementById("tutorialStep").textContent = step;
+  document.getElementById("tutorialTitle").textContent = title;
+  document.getElementById("tutorialText").textContent = text;
+  document.getElementById("tutorialButton").textContent = buttonText;
+  card.classList.remove("hidden");
+}
+
+function hideTutorial() {
+  document.getElementById("tutorialCard").classList.add("hidden");
+}
+
 function interact() {
   if (state.paused) return;
   const p = state.player;
@@ -874,6 +912,15 @@ function interact() {
     if (state.selectedItem === "scanner") {
       showToast(`Scan target: ${nearest.a.label} — ${nearest.a.injury}`);
       setScanner(`${nearest.a.label}\n${nearest.a.injury}`, "Target found");
+      if (state.tutorialActive && state.tutorialStage === "scan" && nearest.a.starter) {
+        state.tutorialStage = "kit";
+        showTutorial(
+          "Starter 3 / 4",
+          "Choose the Rescue Crate",
+          "Press 2 or select the crate, then approach the cottontail again.",
+          "Got it"
+        );
+      }
       return;
     }
     const correct = (nearest.a.type === "bird" && state.selectedItem === "box") ||
@@ -892,6 +939,25 @@ function interact() {
     updateHud();
     showToast(`${nearest.a.label} safely rescued`);
     setScanner("Rescue confirmed", "Animal safe");
+    if (state.tutorialActive && state.tutorialStage === "rescue" && nearest.a.starter) {
+      state.tutorialStage = "complete";
+      state.tutorialComplete = true;
+      showTutorial(
+        "Starter complete",
+        "Great work, Ranger!",
+        "The cottontail is safe. Continue exploring the forest and rescue the remaining animals.",
+        "Explore"
+      );
+    }
+    if (state.rescued >= 4) {
+      state.paused = true;
+      const result = document.getElementById("levelResult");
+      document.getElementById("levelResultTitle").textContent =
+        state.litter >= 6 && state.gateRepaired ? "Three-star rescue!" : "Level rescued!";
+      document.getElementById("levelResultText").textContent =
+        `Final score: ${state.score}. ${state.litter} of 6 litter items removed.`;
+      result.hidden = false;
+    }
     if (state.rescued >= 4) document.getElementById("rescueObjective").classList.add("complete");
     return;
   }
@@ -932,6 +998,15 @@ function selectItem(item) {
     slot.classList.toggle("active", slot.dataset.slot === item);
   });
   setScanner(item === "scanner" ? "Press E to scan" : `${item[0].toUpperCase()}${item.slice(1)} selected`);
+  if (state.tutorialActive && state.tutorialStage === "kit" && item === "crate") {
+    state.tutorialStage = "rescue";
+    showTutorial(
+      "Starter 4 / 4",
+      "Rescue the Cottontail",
+      "Press E near the rabbit while the crate is selected to complete the rescue.",
+      "Ready"
+    );
+  }
 }
 
 window.addEventListener("keydown", event => {
@@ -961,11 +1036,31 @@ document.querySelectorAll(".slot").forEach(slot => {
   slot.addEventListener("click", () => selectItem(slot.dataset.slot));
 });
 
+document.getElementById("tutorialButton").addEventListener("click", () => {
+  if (state.tutorialActive && state.tutorialStage === "complete") {
+    state.tutorialActive = false;
+    hideTutorial();
+  } else if (state.tutorialActive && state.tutorialStage === "move") {
+    state.tutorialStage = "scan";
+    showTutorial(
+      "Starter 2 / 4",
+      "Scan the Cottontail",
+      "The nearby rabbit is highlighted. Press E to scan it with the field scanner.",
+      "Continue"
+    );
+  } else {
+    hideTutorial();
+  }
+});
+
 function togglePause() {
   state.paused = !state.paused;
   showToast(state.paused ? "Game paused" : "Rescue resumed");
 }
 document.getElementById("pauseButton").addEventListener("click", togglePause);
+document.getElementById("restartLevelButton").addEventListener("click", () => {
+  window.location.reload();
+});
 
 setInterval(() => {
   if (!state.paused && state.seconds > 0) {

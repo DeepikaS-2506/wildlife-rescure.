@@ -216,6 +216,55 @@ body {
 .terrain-legend .crossing { background: #74aeb1; border: 2px solid #d7e5cf; }
 .terrain-legend .danger { background: rgba(191,112,80,.7); border: 2px solid #fff0cf; }
 
+.tutorial-card,
+.level-result {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  width: min(340px, calc(100% - 40px));
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 16px 18px;
+  border: 1px solid rgba(255,255,255,.78);
+  border-radius: 12px;
+  background: rgba(248,247,226,.96);
+  box-shadow: 0 12px 30px rgba(38,71,46,.24);
+  text-align: center;
+}
+.tutorial-card.hidden { display: none; }
+.tutorial-step,
+.level-result > span {
+  color: #788d68;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+}
+.tutorial-card h2,
+.level-result h2 {
+  margin: 5px 0 6px;
+  font-family: Georgia, serif;
+  font-size: 20px;
+}
+.tutorial-card p,
+.level-result p {
+  min-height: 34px;
+  margin: 0 0 12px;
+  color: #5d7055;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.tutorial-card button,
+.level-result button {
+  min-width: 140px;
+  height: 34px;
+  border: 0;
+  border-radius: 7px;
+  background: #557b50;
+  color: #fff;
+  font: 700 11px "Trebuchet MS", sans-serif;
+  cursor: pointer;
+}
+
 .pause-button {
   position: absolute; right: 12px; top: 12px;
   width: 36px; height: 36px;
