@@ -184,8 +184,9 @@ The Wildlife Rescue 2D game is integrated and playable in either browser level, 
 
 ## Litter Position Verification
 
-- Moved the first litter item to x420, y300 directly below the injured fawn.
-- Added a clear collection zone around the litter.
-- Verified the litter position is not terrain-blocked.
+- Moved all six litter items below the injured fawn at y240.
+- Positioned every litter item on open ground outside the river and other blocked areas.
+- Kept litter spread apart so each piece remains individually visible and accessible.
+- Verified all litter positions are not terrain-blocked.
 - Verified E removes the litter.
 - Verified litter count and score update after collection.
