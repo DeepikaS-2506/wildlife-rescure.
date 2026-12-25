@@ -17,6 +17,8 @@
           </div>
         </div>
         <div class="status">
+          <div><span>Level</span><strong>02 / 02</strong></div>
+          <div><span>Elapsed</span><strong id="elapsedTime">00:00</strong></div>
           <div><span>Switches</span><strong id="switchCount">0 / 3</strong></div>
           <div><span>Hearts</span><strong id="heartCount">3 / 3</strong></div>
           <div><span>Time</span><strong id="levelTime">10:00</strong></div>
@@ -28,6 +30,10 @@
         <aside class="side-panel">
           <div class="panel-heading"><span>Mission</span><span class="level-tag">Level 2</span></div>
           <h2>Mangrove Puzzle</h2>
+          <div class="hud-progress" aria-label="Level progress">
+            <div class="hud-progress-title"><span>Mission progress</span><strong id="progressPercent">0%</strong></div>
+            <div class="hud-progress-track"><span id="progressBar"></span></div>
+          </div>
           <ul class="objectives" id="objectives">
             <li id="switchOneObjective"><span></span>Activate Tide Switch A</li>
             <li id="switchTwoObjective"><span></span>Activate Mangrove Switch B</li>

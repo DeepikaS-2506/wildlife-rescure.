@@ -153,6 +153,10 @@ body {
 .safe-route p { margin: 6px 0 0; color: #65785a; font-size: 10px; line-height: 1.35; }
 
 .resource-panel { margin-top: 8px; }
+.hud-progress { margin: -4px 0 10px; }
+.hud-progress-title { display: flex; justify-content: space-between; color: #788d68; font-size: 9px; text-transform: uppercase; letter-spacing: 1px; }
+.hud-progress-track { height: 7px; margin-top: 5px; overflow: hidden; border-radius: 20px; background: #dde3cd; }
+.hud-progress-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: #6f9d62; transition: width .25s ease; }
 .resource-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 7px; }
 .resource-list div {
   min-width: 0;

@@ -7,6 +7,7 @@ const state = {
   paused: false,
   score: 0,
   seconds: 600,
+  elapsedSeconds: 0,
   hearts: 3,
   damageCooldown: 0,
   tideActive: false,
@@ -587,6 +588,10 @@ function activateSwitches() {
 
 function updateHud() {
   const count = state.switches.filter(s => s.active).length;
+  const progress = Math.round(((count / 3) * 45) + ((state.rescues / 3) * 45) +
+    (state.gateOpen ? 10 : 0));
+  document.getElementById("progressPercent").textContent = `${progress}%`;
+  document.getElementById("progressBar").style.width = `${progress}%`;
   document.getElementById("switchCount").textContent = `${count} / 3`;
   document.getElementById("heartCount").textContent = `${state.hearts} / 3`;
   document.getElementById("levelScore").textContent = String(state.score).padStart(3, "0");
@@ -648,10 +653,22 @@ setInterval(() => {
 setInterval(() => {
   if (!state.paused && state.seconds > 0) {
     state.seconds--;
+    state.elapsedSeconds++;
     const minutes = Math.floor(state.seconds / 60);
     const seconds = state.seconds % 60;
     document.getElementById("levelTime").textContent =
       `${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;
+    const elapsedMinutes = Math.floor(state.elapsedSeconds / 60);
+    const elapsedSeconds = state.elapsedSeconds % 60;
+    document.getElementById("elapsedTime").textContent =
+      `${String(elapsedMinutes).padStart(2,"0")}:${String(elapsedSeconds).padStart(2,"0")}`;
+    document.getElementById("levelTime").style.color =
+      state.seconds <= 60 ? "#a85c45" : "";
+    if (state.seconds <= 60) document.getElementById("levelTime").style.fontWeight = "800";
+    if (state.seconds === 0) {
+      state.paused = true;
+      showToast("Time expired — rescue mission failed");
+    }
   }
 }, 1000);
 
