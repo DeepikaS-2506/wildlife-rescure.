@@ -185,6 +185,26 @@ body {
 .location-card small { display: block; color: #7c8b70; font-size: 8px; text-transform: uppercase; letter-spacing: 1px; }
 .location-card strong { display: block; margin-top: 1px; font-family: Georgia, serif; font-size: 12px; }
 
+.terrain-legend {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  display: flex;
+  gap: 12px;
+  padding: 7px 9px;
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 8px;
+  background: rgba(247,247,225,.88);
+  color: #5d704f;
+  font-size: 9px;
+  box-shadow: 0 5px 14px rgba(38,71,46,.12);
+}
+.terrain-legend span { display: flex; align-items: center; gap: 5px; }
+.terrain-legend i { width: 13px; height: 13px; display: block; border-radius: 50%; }
+.terrain-legend .safe { background: #d0b777; border: 2px solid #a88d5a; }
+.terrain-legend .crossing { background: #74aeb1; border: 2px solid #d7e5cf; }
+.terrain-legend .danger { background: rgba(191,112,80,.7); border: 2px solid #fff0cf; }
+
 .pause-button {
   position: absolute; right: 12px; top: 12px;
   width: 36px; height: 36px;

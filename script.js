@@ -21,6 +21,28 @@ const state = {
   },
 };
 
+const steppingStones = [
+  { x: 640, y: 315, rx: 28, ry: 18 },
+  { x: 661, y: 350, rx: 26, ry: 18 },
+  { x: 631, y: 386, rx: 25, ry: 18 },
+  { x: 660, y: 424, rx: 24, ry: 18 },
+  { x: 641, y: 462, rx: 23, ry: 18 },
+];
+
+const fallenLogs = [
+  { x: 350, y: 455, length: 110, angle: -.18 },
+  { x: 870, y: 425, length: 90, angle: .32 },
+];
+
+const rockObstacles = [
+  { x: 360, y: 530, r: 25 },
+  { x: 250, y: 470, r: 18 },
+  { x: 920, y: 545, r: 30 },
+  { x: 990, y: 350, r: 20 },
+  { x: 455, y: 155, r: 18 },
+  { x: 840, y: 290, r: 23 },
+];
+
 const animals = [
   { x: 420, y: 240, type: "deer", label: "Injured fawn", icon: "D", rescueRange: 48, rescued: false, injury: "Bent foreleg" },
   { x: 825, y: 175, type: "bird", label: "Injured sparrow", icon: "B", rescueRange: 42, rescued: false, injury: "Wing injury" },
@@ -174,8 +196,8 @@ function drawTree(x, y, size) {
 }
 
 function drawRocks() {
-  [[360,530,25],[250,470,18],[920,545,30],[990,350,20],[455,155,18],[840,290,23]]
-    .forEach(([x,y,r]) => {
+  rockObstacles
+    .forEach(({ x, y, r }) => {
       ctx.beginPath();
       ctx.moveTo(x-r, y);
       ctx.lineTo(x-r*.6, y-r*.65);
@@ -189,6 +211,53 @@ function drawRocks() {
       ctx.lineWidth = 2;
       ctx.stroke();
     });
+}
+
+function drawDangerZones() {
+  ctx.save();
+  ctx.strokeStyle = "rgba(191,112,80,.58)";
+  ctx.fillStyle = "rgba(198,118,82,.12)";
+  ctx.setLineDash([10, 8]);
+  ctx.lineWidth = 4;
+
+  ctx.beginPath();
+  ctx.ellipse(640, 315, 58, 42, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(660, 424, 54, 54, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = "rgba(119,67,51,.82)";
+  ctx.font = "bold 9px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("DANGEROUS WATER", 680, 278);
+}
+
+function drawFallenLogs() {
+  fallenLogs.forEach(log => {
+    ctx.save();
+    ctx.translate(log.x, log.y);
+    ctx.rotate(log.angle);
+    ctx.fillStyle = "rgba(69,78,47,.2)";
+    ctx.beginPath();
+    ctx.ellipse(8, 14, log.length * .5, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#75583a";
+    roundedRect(ctx, -log.length / 2, -8, log.length, 16, 8);
+    ctx.fill();
+    ctx.strokeStyle = "#9d7a50";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#a58a61";
+    ellipse(ctx, log.length / 2, 0, 9, 9, "#a58a61");
+    ctx.strokeStyle = "#71583d";
+    ctx.beginPath();
+    ctx.arc(log.length / 2, 0, 5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  });
 }
 
 function drawPicnic() {
@@ -530,9 +599,11 @@ function render() {
   ctx.clearRect(0, 0, 1280, 720);
   drawGround();
   drawRiver();
+  drawDangerZones();
   drawPicnic();
   drawStation();
   drawRocks();
+  drawFallenLogs();
   drawBush(260, 230, .9); drawBush(500, 270, .75); drawBush(860, 520, .9);
   drawBush(1000, 610, .7); drawBush(380, 600, .7); drawBush(1100, 220, .8);
   drawFlowers();
@@ -541,6 +612,47 @@ function render() {
   drawLitter();
   animals.forEach(drawAnimal);
   drawPlayer();
+}
+
+function riverBounds(y) {
+  if (y < 220) {
+    const t = Math.max(0, y) / 220;
+    return { left: 590 - t * 90, right: 730 - t * 80 };
+  }
+  if (y < 390) {
+    const t = (y - 220) / 170;
+    return { left: 500 + t * 210, right: 650 + t * 110 };
+  }
+  const t = Math.min(1, (y - 390) / 350);
+  return { left: 610 - t * 80, right: 760 + t * 20 };
+}
+
+function onSteppingStone(x, y) {
+  return steppingStones.some(stone =>
+    ((x - stone.x) / stone.rx) ** 2 + ((y - stone.y) / stone.ry) ** 2 <= 1
+  );
+}
+
+function isTerrainBlocked(x, y, radius = 18) {
+  const bounds = riverBounds(y);
+  if (x + radius > bounds.left && x - radius < bounds.right && !onSteppingStone(x, y)) {
+    return true;
+  }
+
+  if (rockObstacles.some(rock => Math.hypot(x - rock.x, y - rock.y) < rock.r + radius * .55)) {
+    return true;
+  }
+
+  return fallenLogs.some(log => {
+    const ca = Math.cos(-log.angle);
+    const sa = Math.sin(-log.angle);
+    const dx = x - log.x;
+    const dy = y - log.y;
+    const localX = dx * ca - dy * sa;
+    const localY = dx * sa + dy * ca;
+    return Math.abs(localX) < log.length / 2 + radius * .35 &&
+      Math.abs(localY) < 14 + radius * .35;
+  });
 }
 
 function updatePlayer() {
@@ -563,8 +675,11 @@ function updatePlayer() {
   const speed = state.keys.Shift ? 2.1 : 3.5;
   dx = dx / length * speed;
   dy = dy / length * speed;
-  p.x = Math.max(28, Math.min(1252, p.x + dx));
-  p.y = Math.max(35, Math.min(685, p.y + dy));
+  const nextX = Math.max(28, Math.min(1252, p.x + dx));
+  const nextY = Math.max(35, Math.min(685, p.y + dy));
+
+  if (!isTerrainBlocked(nextX, p.y, p.r)) p.x = nextX;
+  if (!isTerrainBlocked(p.x, nextY, p.r)) p.y = nextY;
 
   if (Math.abs(dx) > Math.abs(dy)) p.facing = dx < 0 ? "left" : "right";
   else p.facing = dy < 0 ? "up" : "down";
