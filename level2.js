@@ -7,7 +7,16 @@ const state = {
   paused: false,
   score: 0,
   seconds: 600,
+  resources: {
+    power: 3,
+    powerMax: 3,
+    repair: 1,
+    repairMax: 1,
+    refills: 2,
+    refillsMax: 2,
+  },
   player: { x: 170, y: 590, r: 18, facing: "right", moving: false, step: 0 },
+  gateOpen: false,
   lastFrameTime: null,
   switches: [
     { id: "A", x: 335, y: 520, active: false, label: "Tide Switch" },
@@ -116,7 +125,7 @@ function drawMangrove(x, y, scale = 1) {
 }
 
 function drawGate() {
-  const open = state.switches.every(s => s.active);
+  const open = state.gateOpen;
   ctx.fillStyle = "#4f5c46";
   ctx.fillRect(1120, 330, 14, 100);
   ctx.fillRect(1190, 330, 14, 100);
@@ -131,6 +140,33 @@ function drawGate() {
     ctx.moveTo(1190, 350); ctx.lineTo(1134, 430);
   }
   ctx.stroke();
+}
+
+function drawSupplyStation() {
+  ctx.fillStyle = "rgba(36,66,48,.18)";
+  ellipse(170, 620, 58, 14, "rgba(36,66,48,.18)");
+  ctx.fillStyle = "#d9d2a7";
+  roundedRect(115, 545, 110, 62, 8);
+  ctx.fill();
+  ctx.fillStyle = "#4a7056";
+  roundedRect(126, 556, 88, 40, 5);
+  ctx.fill();
+  ctx.fillStyle = "#f4efcb";
+  ctx.font = "bold 10px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("SUPPLY", 170, 581);
+
+  if (state.resources.refills > 0 && Math.hypot(state.player.x - 170, state.player.y - 590) < 72) {
+    ctx.fillStyle = "#fff3c9";
+    ctx.strokeStyle = "#55724e";
+    ctx.lineWidth = 2;
+    roundedRect(state.player.x - 18, state.player.y - 58, 36, 18, 9);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#31513a";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("E", state.player.x, state.player.y - 45);
+  }
 }
 
 function drawSwitches() {
@@ -226,7 +262,7 @@ function isBlocked(x, y) {
   if (mangroves.some(([tx, ty, r]) => Math.hypot(x - tx, y - ty) < r + 14)) {
     return true;
   }
-  if (!state.switches.every(s => s.active) && x > 1118 && y > 328 && y < 432) {
+  if (!state.gateOpen && x > 1118 && y > 328 && y < 432) {
     return true;
   }
   return false;
@@ -268,6 +304,7 @@ function render() {
   [[120,180,1],[260,280,.9],[440,210,.85],[530,610,.9],[1030,320,1.1],[1150,560,1]]
     .forEach(([x,y,s]) => drawMangrove(x,y,s));
   drawGate();
+  drawSupplyStation();
   drawSwitches();
   drawPlayer();
 }
@@ -281,6 +318,22 @@ function showToast(message) {
 }
 
 function activateSwitches() {
+  if (Math.hypot(state.player.x - 170, state.player.y - 590) < 72 &&
+      state.resources.power < state.resources.powerMax &&
+      state.resources.refills > 0) {
+    state.resources.power = state.resources.powerMax;
+    state.resources.refills--;
+    updateHud();
+    showToast("Power cells refilled");
+    return;
+  }
+
+  if (Math.hypot(state.player.x - 170, state.player.y - 590) < 72 &&
+      state.resources.refills === 0) {
+    showToast("Supply station has no refills left");
+    return;
+  }
+
   const nearest = nearestSwitch();
   if (!nearest || nearest.distance >= 65) {
     showToast("Move close to an environmental switch");
@@ -291,18 +344,32 @@ function activateSwitches() {
     showToast(`${s.label} is already active`);
     return;
   }
+  if (state.resources.power <= 0) {
+    showToast("No power cells — return to the supply station");
+    updateHud();
+    return;
+  }
   s.active = true;
+  state.resources.power--;
   state.score += 125;
   updateHud();
   showToast(`${s.label} activated — ${s.id}`);
   updateObjectives();
   if (state.switches.every(sw => sw.active)) {
-    state.score += 250;
-    updateHud();
-    document.getElementById("pathStatus").textContent = "Open";
-    document.getElementById("pathText").textContent = "The inner wetland boardwalk is now accessible.";
-    document.getElementById("gateObjective").classList.add("complete");
-    document.getElementById("switchComplete").hidden = false;
+    if (state.resources.repair > 0) {
+      state.resources.repair--;
+      state.gateOpen = true;
+      state.score += 250;
+      updateHud();
+      document.getElementById("pathStatus").textContent = "Open";
+      document.getElementById("pathText").textContent = "The repair kit unlocked the inner wetland boardwalk.";
+      document.getElementById("gateObjective").classList.add("complete");
+      document.getElementById("switchComplete").hidden = false;
+    } else {
+      document.getElementById("pathStatus").textContent = "Gate Locked";
+      document.getElementById("pathText").textContent = "A repair kit is required to open the gate.";
+      showToast("A repair kit is required to open the gate");
+    }
   }
 }
 
@@ -310,6 +377,14 @@ function updateHud() {
   const count = state.switches.filter(s => s.active).length;
   document.getElementById("switchCount").textContent = `${count} / 3`;
   document.getElementById("levelScore").textContent = String(state.score).padStart(3, "0");
+  document.getElementById("powerCount").textContent =
+    `${state.resources.power} / ${state.resources.powerMax}`;
+  document.getElementById("repairCount").textContent =
+    `${state.resources.repair} / ${state.resources.repairMax}`;
+  document.getElementById("refillCount").textContent =
+    `${state.resources.refills} / ${state.resources.refillsMax}`;
+  document.getElementById("resourceStatus").textContent =
+    state.resources.power === 0 ? "Low" : "Available";
   if (count === 0) {
     document.getElementById("pathStatus").textContent = "Locked";
   } else if (count < 3) {

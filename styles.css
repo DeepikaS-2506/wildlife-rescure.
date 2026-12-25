@@ -152,6 +152,20 @@ body {
 .safe-route-title b { color: #648653; font-size: 9px; }
 .safe-route p { margin: 6px 0 0; color: #65785a; font-size: 10px; line-height: 1.35; }
 
+.resource-panel { margin-top: 8px; }
+.resource-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 7px; }
+.resource-list div {
+  min-width: 0;
+  padding: 6px 4px;
+  border: 1px solid #d6dcc5;
+  border-radius: 7px;
+  background: #f7f8ec;
+  text-align: center;
+}
+.resource-list span { display: block; color: #7a886f; font-size: 8px; }
+.resource-list strong { display: block; margin-top: 3px; font-size: 11px; font-variant-numeric: tabular-nums; }
+.resource-list.low strong { color: #9a6647; }
+
 .inventory { margin-top: 13px; }
 .inventory-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
 .slot {
