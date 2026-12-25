@@ -975,15 +975,6 @@ function interact() {
         "Explore"
       );
     }
-    if (state.rescued >= 4) {
-      state.paused = true;
-      const result = document.getElementById("levelResult");
-      document.getElementById("levelResultTitle").textContent =
-        state.litter >= 6 && state.gateRepaired ? "Three-star rescue!" : "Level rescued!";
-      document.getElementById("levelResultText").textContent =
-        `Final score: ${state.score}. ${state.litter} of 6 litter items removed.`;
-      result.hidden = false;
-    }
     if (state.rescued >= 4) document.getElementById("rescueObjective").classList.add("complete");
     return;
   }
@@ -1016,6 +1007,27 @@ function updateHud() {
   document.getElementById("score").textContent = String(state.score).padStart(3, "0");
   document.getElementById("litterObjective").innerHTML = `<span></span>Remove litter ${state.litter} / 6`;
   if (state.litter >= 6) document.getElementById("litterObjective").classList.add("complete");
+  checkLevelCompletion();
+}
+
+function checkLevelCompletion() {
+  if (state.paused) return;
+  if (state.rescued >= 4 && state.litter >= 6 && state.gateRepaired) {
+    state.paused = true;
+    const result = document.getElementById("levelResult");
+    const stars = state.score >= 640 ? 3 : state.score >= 400 ? 2 : 1;
+    document.getElementById("levelResultTitle").textContent =
+      stars === 3 ? "Three-star rescue!" : "Forest Stream complete!";
+    document.getElementById("levelResultText").textContent =
+      `All rescue objectives completed. Final score: ${state.score}. Rating: ${stars} star${stars === 1 ? "" : "s"}.`;
+    document.getElementById("levelResult").classList.add("completed-objectives");
+    result.hidden = false;
+  } else if (state.rescued >= 4) {
+    const missing = [];
+    if (state.litter < 6) missing.push(`${6 - state.litter} litter item${6 - state.litter === 1 ? "" : "s"}`);
+    if (!state.gateRepaired) missing.push("the stream gate");
+    showToast(`Final objectives: clear ${missing.join(" and ")}`);
+  }
 }
 
 function selectItem(item) {
@@ -1087,6 +1099,9 @@ document.getElementById("pauseButton").addEventListener("click", togglePause);
 document.getElementById("restartLevelButton").addEventListener("click", () => {
   window.location.reload();
 });
+document.getElementById("levelTwoButton").addEventListener("click", () => {
+  window.location.href = "level2.html";
+});
 
 setInterval(() => {
   if (!state.paused && state.seconds > 0) {
@@ -1095,6 +1110,14 @@ setInterval(() => {
     const seconds = state.seconds % 60;
     document.getElementById("timeLeft").textContent =
       `${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;
+    if (state.seconds === 0) {
+      state.paused = true;
+      document.getElementById("levelResultTitle").textContent = "Time expired";
+      document.getElementById("levelResultText").textContent =
+        `Rescues: ${state.rescued}/4. Litter: ${state.litter}/6. Gate: ${state.gateRepaired ? "repaired" : "not repaired"}.`;
+      document.getElementById("levelResult").hidden = false;
+      document.getElementById("levelTwoButton").hidden = true;
+    }
   }
 }, 1000);
 

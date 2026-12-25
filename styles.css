@@ -265,6 +265,10 @@ body {
   cursor: pointer;
 }
 
+.result-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.result-actions button { min-width: 145px; }
+.level-result.completed-objectives { border-color: #93b579; }
+
 .rescue-confirmation {
   position: absolute;
   left: 50%;
